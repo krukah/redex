@@ -52,8 +52,9 @@ impl Chart {
         Some(Strategy::Whnf),
     ];
 
-    pub fn new(start: &Term, env: &term::Env, eta: bool, plate: Plate) -> Self {
-        let graph = Graph::explore(start, env, eta, Self::CAP);
+    /// Every path from `start`, η steps included.
+    pub fn new(start: &Term, env: &term::Env, plate: Plate) -> Self {
+        let graph = Graph::explore(start, env, true, Self::CAP);
         Self {
             plot: Plot::new(&graph, env),
             graph,
@@ -442,15 +443,10 @@ impl Board {
         self.q(&Class::Gsvg.into())
     }
 
-    fn eta(&self) -> Option<web_sys::HtmlInputElement> {
-        self.q(&Query::is(Data::Opt, &Opt::Eta)).and_then(|e| e.dyn_into().ok())
-    }
-
     fn build(&self, start: &Term) {
         *self.chart().borrow_mut() = Some(Chart::new(
             start,
             &self.session().env(),
-            self.eta().as_ref().is_some_and(web_sys::HtmlInputElement::checked),
             self.plate(),
         ));
         self.sel().set(None);
@@ -622,13 +618,6 @@ impl Board {
         Doc::target(e).and_then(|t| Doc::closest(&t, &Class::Gn.into()))
     }
 
-    fn rebuild(&self) {
-        let start = self.chart().borrow().as_ref().map(|c| c.graph().root().term().clone());
-        if let Some(start) = start {
-            self.build(&start);
-        }
-    }
-
     fn key(&self, e: &web_sys::KeyboardEvent) {
         if let Some(i) = Self::mark_of(e).and_then(|g| Doc::read::<Id>(&g, Data::Id))
             && (e.key() == "Enter" || e.key() == " ")
@@ -657,30 +646,21 @@ pub fn Paths() -> impl IntoView {
     });
     let me = board.clone();
     board.session().on(move |e| match e {
-        Event::Load => {
-            if let Some(eta) = me.eta() {
-                eta.set_checked(me.session().eta());
-            }
-            me.build(&me.session().start());
-        }
+        Event::Load => me.build(&me.session().start()),
         Event::Step => me.mark(),
         Event::Reveal => {}
     });
-    let [b1, b2, b3, b4, b5, b6, b7, b8, b9, b10] = std::array::from_fn(|_| board.clone());
+    let [b1, b2, b3, b4, b5, b6, b7, b8, b9] = std::array::from_fn(|_| board.clone());
     let legend = |class: &[Class]| Attr::Class(class.to_vec()).to_string();
     view! {
         <div class=Class::Gbar.to_string() node_ref=board.anchor() on:click=move |e| b1.click(&e)>
             <span class=Class::Label.to_string()>"Graph"</span>
             <span class=Class::Grow.to_string()></span>
-            <label class=Class::Toggle.to_string()>
-                <input type="checkbox" data-opt=Opt::Eta.to_string() on:change=move |_| b2.rebuild()/>
-                " Include η"
-            </label>
             <button type="button" class=Class::Btn.to_string() data-act=Act::Rebuild.to_string()>
                 "Rebuild from current term"
             </button>
         </div>
-        <div class=Class::Gbar.to_string() on:click=move |e| b3.click(&e)>
+        <div class=Class::Gbar.to_string() on:click=move |e| b2.click(&e)>
             <span class=Class::Label.to_string()>"Route"</span>
             <div class=Class::Pills.to_string() data-routes></div>
             <span class=Class::RouteNote.to_string()></span>
@@ -691,12 +671,12 @@ pub fn Paths() -> impl IntoView {
                     class=Class::Gsvg.to_string()
                     role="img"
                     aria-label="Reduction graph"
-                    on:mouseover=move |e| b4.show_tip(Board::mark_of(&e))
-                    on:mouseleave=move |_| b5.show_tip(None)
-                    on:focusin=move |e| b6.show_tip(Board::mark_of(&e))
-                    on:focusout=move |_| b7.show_tip(None)
-                    on:click=move |e| b8.pick(&e)
-                    on:keydown=move |e: web_sys::KeyboardEvent| b9.key(&e)
+                    on:mouseover=move |e| b3.show_tip(Board::mark_of(&e))
+                    on:mouseleave=move |_| b4.show_tip(None)
+                    on:focusin=move |e| b5.show_tip(Board::mark_of(&e))
+                    on:focusout=move |_| b6.show_tip(None)
+                    on:click=move |e| b7.pick(&e)
+                    on:keydown=move |e: web_sys::KeyboardEvent| b8.key(&e)
                 ></svg>
             </div>
             <div class=Class::Tip.to_string() hidden></div>
@@ -740,6 +720,6 @@ pub fn Paths() -> impl IntoView {
                 " term size"
             </span>
         </div>
-        <div class=Class::Gsel.to_string() on:click=move |e| b10.click(&e)></div>
+        <div class=Class::Gsel.to_string() on:click=move |e| b9.click(&e)></div>
     }
 }

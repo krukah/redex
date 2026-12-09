@@ -3,7 +3,6 @@
 pub enum Opt {
     Arcs,
     Db,
-    Eta,
 }
 
 impl std::fmt::Display for Opt {
@@ -11,7 +10,6 @@ impl std::fmt::Display for Opt {
         f.write_str(match self {
             Self::Arcs => "arcs",
             Self::Db => "db",
-            Self::Eta => "eta",
         })
     }
 }

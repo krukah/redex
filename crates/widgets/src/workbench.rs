@@ -1267,7 +1267,6 @@ impl Bench {
         match opt {
             Opt::Arcs => self.arcs().set(on),
             Opt::Db => self.db().set(on),
-            Opt::Eta => {}
         }
         self.render();
     }
