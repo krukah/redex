@@ -1408,6 +1408,7 @@ pub fn Workbench() -> impl IntoView {
     };
     let cls = |cs: &[Class]| Attr::Class(cs.to_vec()).to_string();
     view! {
+        <div class=Class::Label.to_string()>"Workbench"</div>
         <div class=Class::Program.to_string() node_ref=anchor>
             <div class=Class::Notes.to_string()></div>
             <div class=Class::Defs.to_string() hidden>

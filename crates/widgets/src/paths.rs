@@ -260,28 +260,6 @@ impl Chart {
         )
     }
 
-    pub fn verdict(&self) -> String {
-        let nf = self.graph().normal();
-        if self.graph().edges().is_empty() {
-            return "Already in normal form. Nothing to fire.".to_string();
-        }
-        format!(
-            "{}{}",
-            match (nf, self.graph().truncated()) {
-                (1, true) => "Every finished path so far ends at the same normal form.",
-                (1, false) => "Every path that finishes ends at the same normal form.",
-                _ => "",
-            },
-            match (self.graph().cyclic(), nf > 0) {
-                (true, true) => " Some paths loop instead of finishing.",
-                (true, false) => "No normal form: every path keeps going.",
-                (false, _) => "",
-            }
-        )
-        .trim()
-        .to_string()
-    }
-
     pub fn pills(route: Option<Strategy>) -> Node {
         Node::list(Self::ROUTES.iter().map(|r| {
             let on = *r == route;
@@ -514,9 +492,6 @@ impl Board {
             if let Some(stats) = self.q(&Class::Gstats.into()) {
                 stats.set_text_content(Some(&chart.stats()));
             }
-            if let Some(verdict) = self.q(&Class::Verdict.into()) {
-                verdict.set_text_content(Some(&chart.verdict()));
-            }
         }
         self.render_routes();
         self.render_sel();
@@ -696,7 +671,7 @@ pub fn Paths() -> impl IntoView {
     let legend = |class: &[Class]| Attr::Class(class.to_vec()).to_string();
     view! {
         <div class=Class::Gbar.to_string() node_ref=board.anchor() on:click=move |e| b1.click(&e)>
-            <span class=Class::Gstats.to_string()></span>
+            <span class=Class::Label.to_string()>"Graph"</span>
             <span class=Class::Grow.to_string()></span>
             <label class=Class::Toggle.to_string()>
                 <input type="checkbox" data-opt=Opt::Eta.to_string() on:change=move |_| b2.rebuild()/>
@@ -711,7 +686,6 @@ pub fn Paths() -> impl IntoView {
             <div class=Class::Pills.to_string() data-routes></div>
             <span class=Class::RouteNote.to_string()></span>
         </div>
-        <p class=Class::Verdict.to_string()></p>
         <div class=Class::Gwrap.to_string()>
             <div class=Class::Gscroll.to_string()>
                 <svg
@@ -728,6 +702,7 @@ pub fn Paths() -> impl IntoView {
             </div>
             <div class=Class::Tip.to_string() hidden></div>
         </div>
+        <p class=Class::Gstats.to_string()></p>
         <div class=Class::Glegend.to_string()>
             <span>
                 <svg width="14" height="14">
