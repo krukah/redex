@@ -131,7 +131,6 @@
 .redex .rdx-notes { display: grid; font-family: var(--rdx-code-font); font-size: .85rem; color: var(--rdx-muted); }
 .redex .rdx-dash { opacity: .6; }
 .redex .rdx-rule { height: 4.4rem; display: grid; align-content: center; gap: .25rem; padding: .4rem .8rem; margin-bottom: -.75rem; border: 1px solid var(--rdx-line); border-bottom: 0; background: var(--rdx-bg); font-size: .92rem; overflow: hidden; }
-.redex .rdx-hint { color: var(--rdx-muted); }
 .redex .rdx-schema, .redex .rdx-binds { display: flex; align-items: baseline; gap: .6rem; white-space: nowrap; overflow-x: auto; }
 .redex .rdx-schema code { font-size: .95rem; }
 .redex .rdx-binds { gap: 1.1rem; color: var(--rdx-muted); }

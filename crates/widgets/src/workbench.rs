@@ -302,16 +302,6 @@ impl Bench {
         }
     }
 
-    fn hint() -> Node {
-        Node::el(Tag::P).class([Class::Hint]).kids([
-            Node::text("Hover a badge to see its rule match. Click to fire it. Click a binder to rename it. "),
-            Node::el(Tag::Kbd).kid(Node::text("→")),
-            Node::text(" steps, "),
-            Node::el(Tag::Kbd).kid(Node::text("←")),
-            Node::text(" goes back."),
-        ])
-    }
-
     fn root(&self) -> Option<Element> {
         Doc::above(self.anchor().get_untracked())
     }
@@ -657,7 +647,7 @@ impl Bench {
             return;
         };
         let Some((kind, m)) = hit else {
-            Doc::fill(&card, &Self::hint());
+            Doc::fill(&card, &Node::none());
             return;
         };
         let mv =

@@ -346,8 +346,7 @@ impl Chart {
 
     pub fn selected(&self, sel: Option<Id>) -> Node {
         let Some(i) = sel else {
-            return Node::el(Tag::P)
-                .kid(Node::text("Hover a mark to read its term. Click it to open it in the workbench."));
+            return Node::none();
         };
         let v = self.graph().vertex(i);
         Node::list([
