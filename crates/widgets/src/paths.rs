@@ -276,7 +276,7 @@ impl Chart {
     /// The band along the edges a strategy takes, and the note that says how far it got.
     pub fn band(&self, route: Option<Strategy>) -> (Node, String) {
         let Some(strategy) = route else {
-            return (Node::none(), String::new());
+            return (Node::none(), "Pick an order to trace the path it takes.".to_string());
         };
         let run = Run::new(self.graph().root().term(), self.env(), strategy, Self::ROUTE);
         let find = |t: &Term| self.graph().find(&t.key());
@@ -345,31 +345,41 @@ impl Chart {
         ])
     }
 
+    /// The selection pane keeps one shape whether or not a term is picked, so nothing below it moves.
     pub fn selected(&self, sel: Option<Id>) -> Node {
-        let Some(i) = sel else {
-            return Node::none();
-        };
-        let v = self.graph().vertex(i);
+        let v = sel.map(|i| (i, self.graph().vertex(i)));
         Node::list([
-            Node::el(Tag::Div).class([Class::Scroll]).kid(
+            Node::el(Tag::Div).class([Class::Scroll]).kids(v.map(|(_, v)| {
                 Node::el(Tag::Div)
                     .class([Class::Stage, Class::Small, Class::Flat, Class::Tm])
-                    .kid(Blocks::new(self.env(), false, false).node(v.term())),
-            ),
+                    .kid(Blocks::new(self.env(), false, false).node(v.term()))
+            })),
             Node::el(Tag::Div)
                 .class([Class::Row])
-                .kid(Node::el(Tag::Span).kid(Node::text(format!(
-                    "{} · {} · size {}",
-                    Self::place(v.depth()),
-                    self.plot().spot(i).form().label(),
-                    v.term().size()
+                .kid(Node::el(Tag::Span).kid(Node::text(v.map_or_else(
+                    || "Click a term in the graph to see it here.".to_string(),
+                    |(i, v)| {
+                        format!(
+                            "{} · {} · size {}",
+                            Self::place(v.depth()),
+                            self.plot().spot(i).form().label(),
+                            v.term().size()
+                        )
+                    },
                 ))))
-                .kid(Node::el(Tag::Span).class([Class::Grow]))
+                .kid(
+                    Node::el(Tag::Button)
+                        .class([Class::Btn])
+                        .attr(Attr::Button)
+                        .attr(Attr::Act(Act::Rebuild))
+                        .kid(Node::text("Graph from workbench")),
+                )
                 .kid(
                     Node::el(Tag::Button)
                         .class([Class::Btn, Class::Primary])
                         .attr(Attr::Button)
                         .attr(Attr::Act(Act::Open))
+                        .attrs(sel.is_none().then_some(Attr::Disabled))
                         .kid(Node::text("Open in workbench")),
                 ),
         ])
@@ -444,11 +454,7 @@ impl Board {
     }
 
     fn build(&self, start: &Term) {
-        *self.chart().borrow_mut() = Some(Chart::new(
-            start,
-            &self.session().env(),
-            self.plate(),
-        ));
+        *self.chart().borrow_mut() = Some(Chart::new(start, &self.session().env(), self.plate()));
         self.sel().set(None);
         self.draw();
     }
@@ -655,16 +661,12 @@ pub fn Paths() -> impl IntoView {
     view! {
         <div class=Class::Gbar.to_string() node_ref=board.anchor() on:click=move |e| b1.click(&e)>
             <span class=Class::Label.to_string()>"Graph"</span>
-            <span class=Class::Grow.to_string()></span>
-            <button type="button" class=Class::Btn.to_string() data-act=Act::Rebuild.to_string()>
-                "Rebuild from current term"
-            </button>
         </div>
         <div class=Class::Gbar.to_string() on:click=move |e| b2.click(&e)>
             <span class=Class::Label.to_string()>"Route"</span>
             <div class=Class::Pills.to_string() data-routes></div>
-            <span class=Class::RouteNote.to_string()></span>
         </div>
+        <p class=Class::RouteNote.to_string()></p>
         <div class=Class::Gwrap.to_string()>
             <div class=Class::Gscroll.to_string()>
                 <svg

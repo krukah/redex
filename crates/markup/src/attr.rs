@@ -17,6 +17,7 @@ pub enum Attr {
     /// `aria-hidden="true"`.
     Hidden,
     Pressed(bool),
+    Disabled,
     /// `tabindex="0"`.
     Focusable,
     /// `role="button"`.
@@ -73,6 +74,7 @@ impl Attr {
             Self::Label(_) => "aria-label",
             Self::Hidden => "aria-hidden",
             Self::Pressed(_) => "aria-pressed",
+            Self::Disabled => "disabled",
             Self::Focusable => "tabindex",
             Self::Clickable => "role",
             Self::Path(_) => Data::Path.name(),
@@ -127,6 +129,7 @@ impl std::fmt::Display for Attr {
             Self::Title(s) | Self::Label(s) => f.write_str(s),
             Self::Hidden => f.write_str("true"),
             Self::Pressed(on) => write!(f, "{on}"),
+            Self::Disabled => Ok(()),
             Self::Focusable => f.write_str("0"),
             Self::Clickable => f.write_str("button"),
             Self::Path(p) => write!(f, "{p}"),

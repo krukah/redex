@@ -216,6 +216,7 @@
 /* ---------- reduction graph ---------- */
 .redex .rdx-gbar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; font-size: .9rem; }
 .redex .rdx-gstats, .redex .rdx-route-note { color: var(--rdx-muted); font-variant-numeric: tabular-nums; }
+.redex .rdx-route-note { height: 1.45em; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .redex .rdx-gwrap { position: relative; }
 .redex .rdx-gscroll { overflow: auto; max-height: 40rem; border: 1px solid var(--rdx-line); background: var(--rdx-sunk); }
 .redex .rdx-gsvg { display: block; margin: 0 auto; }
@@ -249,8 +250,11 @@
 .redex .rdx-glegend span { display: inline-flex; align-items: center; gap: .35rem; }
 .redex .rdx-glegend b.rdx-sz { font: 11px var(--rdx-code-font); color: var(--rdx-muted); }
 .redex .rdx-glegend .halo { stroke: var(--rdx-accent); }
-.redex .rdx-gsel { display: grid; gap: .4rem; font-size: .95rem; min-width: 0; }
+.redex .rdx-gsel { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; font-size: .95rem; min-width: 0; }
 .redex .rdx-gsel > p { color: var(--rdx-muted); }
+.redex .rdx-gsel > .rdx-scroll { height: 6rem; overflow: auto; }
+.redex .rdx-gsel > div.rdx-row { flex-wrap: wrap; gap: .5rem; }
+.redex .rdx-gsel > div.rdx-row > span { flex: 1 0 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .redex div.rdx-row { color: var(--rdx-muted); display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
 

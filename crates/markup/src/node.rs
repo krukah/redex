@@ -40,6 +40,13 @@ impl Node {
         }
     }
 
+    pub fn attrs<I>(self, attrs: I) -> Self
+    where
+        I: IntoIterator<Item = Attr>,
+    {
+        attrs.into_iter().fold(self, Self::attr)
+    }
+
     pub fn class<I>(self, classes: I) -> Self
     where
         I: IntoIterator<Item = Class>,
