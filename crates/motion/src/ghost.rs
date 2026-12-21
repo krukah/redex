@@ -54,12 +54,12 @@ impl Ghost {
             );
         }
         let copy = el.clone_node_with_deep(true).ok()?.dyn_into::<Element>().ok()?;
-        for c in &[Class::Hot, Class::Soft, Class::Arriving] {
+        [Class::Hot, Class::Soft, Class::Arriving].iter().for_each(|c| {
             let _ = copy.class_list().remove_1(&c.to_string());
-        }
-        for m in mark {
+        });
+        mark.iter().for_each(|m| {
             let _ = copy.class_list().add_1(&m.to_string());
-        }
+        });
         Prop::Width.set(&copy, &format!("{}px", Px::new(r.width())));
         Prop::Height.set(&copy, &format!("{}px", Px::new(r.height())));
         Prop::Flex.set(&copy, &"none");

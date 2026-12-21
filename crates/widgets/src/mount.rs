@@ -18,9 +18,9 @@ impl Mount {
             .into_iter()
             .filter_map(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
             .collect::<Vec<web_sys::HtmlElement>>();
-        for el in &els {
+        els.iter().for_each(|el| {
             let Some(widget) = Doc::read::<Widget>(el, Data::Redex) else {
-                continue;
+                return;
             };
             Doc::add(el, &[Class::Redex]);
             leptos::mount::mount_to(el.clone(), move || {
@@ -34,7 +34,7 @@ impl Mount {
                 }
             })
             .forget();
-        }
+        });
         if let Some(ex) = Example::find(
             &els.iter()
                 .find_map(|el| el.get_attribute(Data::Example.name()).filter(|e| !e.is_empty()))

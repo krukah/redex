@@ -110,9 +110,7 @@ impl Session {
 
     fn emit(&self, e: Event) {
         let listeners = self.listeners().borrow().clone();
-        for f in &listeners {
-            f(e);
-        }
+        listeners.iter().for_each(|f| f(e));
     }
 
     /// Fails with a readable message when the source does not parse.

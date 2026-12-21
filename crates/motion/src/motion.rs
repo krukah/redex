@@ -74,19 +74,21 @@ impl Motion {
             }
             let (duration, delay) = (clock.scale(o.duration()), clock.scale(o.wait()));
             let opts = js_sys::Object::new();
-            for (k, v) in &[
+            [
                 ("duration", JsValue::from_f64(duration.get())),
                 ("delay", JsValue::from_f64(delay.get())),
                 ("easing", o.easing().to_string().into()),
                 ("fill", "both".into()),
-            ] {
+            ]
+            .iter()
+            .for_each(|(k, v)| {
                 let _ = js_sys::Reflect::set(&opts, &JsValue::from_str(k), v);
-            }
+            });
             let a = Self::call(&el, "animate", &[frames.clone().into(), opts.into()]);
             let finished = js_sys::Reflect::get(&a, &"finished".into())
                 .ok()
                 .and_then(|p| p.dyn_into::<js_sys::Promise>().ok())
-                .map_or_else(|| Box::pin(async {}) as Play, |p| Box::pin(Settle::new(&p)));
+                .map_or_else(|| Box::pin(async {}) as Pin<Box<dyn Future<Output = ()>>>, |p| Box::pin(Settle::new(&p)));
             Box::pin(async move {
                 First::new(finished, Self::wait(delay + duration + Self::SLACK)).await;
                 if !o.keeps() {

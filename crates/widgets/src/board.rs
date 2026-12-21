@@ -146,9 +146,9 @@ impl Board {
     fn select(&self, i: Id) {
         self.sel().set(Some(i));
         if let Some(svg) = self.svg() {
-            for g in &Doc::all(&svg, &Class::Gn.into()) {
-                Doc::toggle(g, Class::Sel, Doc::read::<Id>(g, Data::Id) == Some(i));
-            }
+            Doc::all(&svg, &Class::Gn.into())
+                .iter()
+                .for_each(|g| Doc::toggle(g, Class::Sel, Doc::read::<Id>(g, Data::Id) == Some(i)));
         }
         self.render_sel();
     }
@@ -166,10 +166,10 @@ impl Board {
             .filter_map(|i| Some((id(hist[i - 1].term())?, id(hist[i].term())?)))
             .filter(|(a, b)| a != b)
             .collect::<Vec<(Id, Id)>>();
-        for g in &Doc::all(&svg, &Class::Gn.into()) {
-            Doc::toggle(g, Class::Here, here.is_some() && Doc::read::<Id>(g, Data::Id) == here);
-        }
-        for g in &Doc::all(&svg, &Class::Ge.into()) {
+        Doc::all(&svg, &Class::Gn.into())
+            .iter()
+            .for_each(|g| Doc::toggle(g, Class::Here, here.is_some() && Doc::read::<Id>(g, Data::Id) == here));
+        Doc::all(&svg, &Class::Ge.into()).iter().for_each(|g| {
             Doc::toggle(
                 g,
                 Class::Walked,
@@ -177,7 +177,7 @@ impl Board {
                     .zip(Doc::read::<Id>(g, Data::To))
                     .is_some_and(|e| walked.contains(&e)),
             );
-        }
+        });
     }
 
     pub(crate) fn show_tip(&self, g: Option<Element>) {

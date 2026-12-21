@@ -5,20 +5,20 @@ use units::*;
 /// this pins what that length is.
 #[test]
 fn every_step_lasts_the_same() {
-    for s in [Schedule::STEP, Schedule::RUN] {
+    [Schedule::STEP, Schedule::RUN].into_iter().for_each(|s| {
         assert_eq!(s.step(), Phase::ALL.iter().fold(Ms::ZERO, |sum, p| sum + s.span(*p)));
-    }
+    });
     assert_eq!(Schedule::STEP.step(), Ms::new(1420.0));
     assert_eq!(Schedule::RUN.step(), Ms::new(710.0));
 }
 
 #[test]
 fn every_part_runs_inside_its_phase() {
-    for r in Role::ALL {
+    Role::ALL.into_iter().for_each(|r| {
         let (part, from) = (Schedule::part(r), Schedule::since_move(r.phase()));
         assert!(part.wait() >= from, "{r:?}");
         assert!(part.wait() + part.duration() <= from + r.phase().ms(), "{r:?}");
-    }
+    });
 }
 
 #[test]
@@ -31,16 +31,16 @@ fn the_move_has_no_stagger() {
 
 #[test]
 fn nothing_plays_during_the_hold() {
-    for r in Role::ALL {
-        assert_ne!(r.phase(), Phase::Hold, "{r:?}");
-    }
+    Role::ALL
+        .into_iter()
+        .for_each(|r| assert_ne!(r.phase(), Phase::Hold, "{r:?}"));
 }
 
 #[test]
 fn phases_end_one_after_another() {
-    for s in [Schedule::STEP, Schedule::RUN] {
+    [Schedule::STEP, Schedule::RUN].into_iter().for_each(|s| {
         assert_eq!(s.end(Phase::Hold), s.span(Phase::Hold));
         assert_eq!(s.end(Phase::Move), s.span(Phase::Hold) + s.span(Phase::Move));
         assert_eq!(s.end(Phase::Settle), s.step());
-    }
+    });
 }

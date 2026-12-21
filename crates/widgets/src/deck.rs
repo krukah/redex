@@ -87,11 +87,11 @@ pub fn Deck(shelf: Shelf) -> impl IntoView {
         if e != Event::Load {
             return;
         }
-        for el in &Doc::all(&wrap, &Query::Has(Data::Ex)) {
+        Doc::all(&wrap, &Query::Has(Data::Ex)).iter().for_each(|el| {
             let on = Doc::read::<Example>(el, Data::Ex) == shown.example();
             Doc::toggle(el, Class::On, on);
             Doc::put(el, &Attr::Pressed(on));
-        }
+        });
     });
     wrap.on_load(move |el| Tiles::fill(&el, shelf));
     let click = move |e: web_sys::MouseEvent| {
