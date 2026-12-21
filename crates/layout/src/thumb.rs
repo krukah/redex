@@ -22,6 +22,7 @@ impl Thumb {
     const CAP: Cap = Cap::new(40);
     const RUN: Cap = Cap::new(60);
 
+    #[must_use]
     pub fn new(term: &Term, env: &Env, eta: bool) -> Self {
         let g = Graph::explore(term, env, eta, Self::CAP);
         let at = Self::place(&g);
@@ -206,10 +207,12 @@ impl Thumb {
         )
     }
 
+    #[must_use]
     pub fn svg(&self) -> &Node {
         &self.svg
     }
 
+    #[must_use]
     pub fn fate(&self) -> &Node {
         &self.fate
     }

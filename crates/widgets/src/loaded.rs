@@ -19,6 +19,7 @@ pub(crate) struct Loaded {
 }
 
 impl Loaded {
+    /// A freshly parsed program, read from its first step with nothing captured.
     pub(crate) fn new(
         env: Env,
         notes: Vec<Note>,
@@ -26,8 +27,6 @@ impl Loaded {
         example: Option<Example>,
         eta: bool,
         hist: Vec<Entry>,
-        idx: Step,
-        capture: Option<Term>,
     ) -> Self {
         Self {
             env,
@@ -36,8 +35,8 @@ impl Loaded {
             example,
             eta,
             hist,
-            idx,
-            capture,
+            idx: Step::START,
+            capture: None,
         }
     }
 

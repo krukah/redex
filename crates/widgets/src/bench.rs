@@ -37,27 +37,18 @@ pub(crate) struct Bench {
 }
 
 impl Bench {
-    pub(crate) fn new(
-        session: Session,
-        anchor: NodeRef<html::Div>,
-        arcs: Cell<bool>,
-        db: Cell<bool>,
-        hot: RefCell<Option<Element>>,
-        running: Cell<Option<Mode>>,
-        stop: Cell<bool>,
-        note: RefCell<Option<Note>>,
-        raf: Cell<i32>,
-    ) -> Self {
+    /// A bench at rest: arcs on, nothing hot, running or noted.
+    pub(crate) fn new(session: Session, anchor: NodeRef<html::Div>) -> Self {
         Self {
             session,
             anchor,
-            arcs,
-            db,
-            hot,
-            running,
-            stop,
-            note,
-            raf,
+            arcs: Cell::new(true),
+            db: Cell::new(false),
+            hot: RefCell::new(None),
+            running: Cell::new(None),
+            stop: Cell::new(false),
+            note: RefCell::new(None),
+            raf: Cell::new(0),
         }
     }
 

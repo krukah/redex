@@ -9,6 +9,7 @@ pub enum Prim {
 impl Prim {
     pub const ALL: [Prim; 3] = [Self::Zero, Self::Succ, Self::Rec];
 
+    #[must_use]
     pub fn name(self) -> &'static str {
         match self {
             Self::Zero => "zero",
@@ -17,11 +18,13 @@ impl Prim {
         }
     }
 
+    #[must_use]
     pub fn find(name: &str) -> Option<Prim> {
         Self::ALL.into_iter().find(|p| p.name() == name)
     }
 
     /// Lean's full names for the constructors: `Nat.zero`, `Nat.succ`.
+    #[must_use]
     pub fn alias(name: &str) -> Option<Prim> {
         match name {
             "Nat.zero" => Some(Self::Zero),

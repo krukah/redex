@@ -7,10 +7,12 @@ impl Nat {
     /// The largest numeral the parser takes: each one is a chain of `succ`.
     pub const MAX: Nat = Nat(40);
 
+    #[must_use]
     pub const fn new(n: usize) -> Self {
         Self(n)
     }
 
+    #[must_use]
     pub fn get(self) -> usize {
         self.0
     }

@@ -3,6 +3,7 @@
 pub struct Var(&'static str);
 
 impl Var {
+    #[must_use]
     pub const fn new(s: &'static str) -> Self {
         Self(s)
     }

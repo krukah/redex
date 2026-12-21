@@ -3,6 +3,7 @@
 pub struct Failure(String);
 
 impl Failure {
+    #[must_use]
     pub fn new(msg: String) -> Self {
         Self(msg)
     }

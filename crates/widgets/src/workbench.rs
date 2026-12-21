@@ -1,5 +1,3 @@
-use std::cell::Cell;
-use std::cell::RefCell;
 use std::rc::Rc;
 
 use leptos::html;
@@ -9,19 +7,14 @@ use markup::*;
 use crate::*;
 
 #[component]
+#[must_use]
+#[expect(
+    clippy::must_use_candidate,
+    reason = "#[component] copies this fn to a pub __component_ twin and drops #[must_use] there"
+)]
 pub fn Workbench() -> impl IntoView {
     let anchor = NodeRef::<html::Div>::new();
-    let bench = Rc::new(Bench::new(
-        expect_context::<StoredValue<Session, LocalStorage>>().get_value(),
-        anchor,
-        Cell::new(true),
-        Cell::new(false),
-        RefCell::new(None),
-        Cell::new(None),
-        Cell::new(false),
-        RefCell::new(None),
-        Cell::new(0),
-    ));
+    let bench = Rc::new(Bench::new(expect_context::<StoredValue<Session, LocalStorage>>().get_value(), anchor));
     bench.listen();
     let [b0, b1, b2, b3, b4] = std::array::from_fn(|_| bench.clone());
     anchor.on_load(move |_| b0.observe());

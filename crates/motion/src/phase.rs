@@ -16,6 +16,7 @@ impl Phase {
     pub const ALL: [Phase; 3] = [Self::Hold, Self::Move, Self::Settle];
 
     /// The phase's length at speed 1.
+    #[must_use]
     pub fn ms(self) -> Ms {
         match self {
             Self::Hold => Ms::new(560.0),

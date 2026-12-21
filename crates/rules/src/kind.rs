@@ -49,6 +49,7 @@ impl Kind {
         }
     }
 
+    #[must_use]
     pub fn glyph(self) -> Glyph {
         Glyph::new(match self {
             Self::Alpha => 'α',
@@ -61,11 +62,13 @@ impl Kind {
         })
     }
 
+    #[must_use]
     pub fn is_eta(self) -> bool {
         matches!(self, Self::Eta | Self::EtaS)
     }
 
     /// The rule's schema over pattern variables, for the redex `t`.
+    #[must_use]
     pub fn schema(self, t: &Term) -> Schema {
         Schema::from(match self {
             Self::Alpha => "λ{x}. {t}  ≡  λ{y}. {t}[{x} := {y}]",
@@ -82,6 +85,7 @@ impl Kind {
     }
 
     /// Where each pattern variable sits inside the redex `t`.
+    #[must_use]
     pub fn bindings(self, t: &Term) -> Vec<Binding> {
         match self {
             Self::Beta => vec![

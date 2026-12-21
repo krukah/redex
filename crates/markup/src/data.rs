@@ -44,6 +44,7 @@ pub enum Data {
 }
 
 impl Data {
+    #[must_use]
     pub fn name(self) -> &'static str {
         match self {
             Self::Path => "data-path",

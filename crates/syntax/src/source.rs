@@ -3,6 +3,7 @@
 pub struct Source(String);
 
 impl Source {
+    #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }

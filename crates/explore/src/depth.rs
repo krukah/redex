@@ -5,10 +5,12 @@ pub struct Depth(usize);
 impl Depth {
     pub const START: Depth = Depth(0);
 
+    #[must_use]
     pub const fn new(n: usize) -> Self {
         Self(n)
     }
 
+    #[must_use]
     pub fn get(self) -> usize {
         self.0
     }
@@ -19,6 +21,7 @@ impl Depth {
     }
 
     /// One row further down than `other`.
+    #[must_use]
     pub fn below(self, other: Depth) -> bool {
         self.0 == other.0 + 1
     }

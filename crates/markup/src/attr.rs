@@ -66,6 +66,7 @@ pub enum Attr {
 }
 
 impl Attr {
+    #[must_use]
     pub fn name(&self) -> &'static str {
         match self {
             Self::Class(_) => "class",

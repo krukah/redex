@@ -12,6 +12,7 @@ pub struct Binding {
 }
 
 impl Binding {
+    #[must_use]
     pub fn piece(var: &'static str, rel: &str) -> Self {
         Self {
             var: Var::new(var),
@@ -20,6 +21,7 @@ impl Binding {
         }
     }
 
+    #[must_use]
     pub fn binder(var: &'static str, rel: &str) -> Self {
         Self {
             var: Var::new(var),
@@ -28,14 +30,17 @@ impl Binding {
         }
     }
 
+    #[must_use]
     pub fn var(&self) -> Var {
         self.var
     }
 
+    #[must_use]
     pub fn rel(&self) -> &Path {
         &self.rel
     }
 
+    #[must_use]
     pub fn is_binder(&self) -> bool {
         self.binder
     }
