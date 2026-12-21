@@ -2,7 +2,7 @@ use units::*;
 
 #[test]
 fn fixed_rounds_like_javascript() {
-    for (x, d, s) in [
+    [
         (0.25, 1, "0.3"),
         (1.005, 2, "1.00"),
         (-0.04, 1, "-0.0"),
@@ -13,14 +13,14 @@ fn fixed_rounds_like_javascript() {
         (-0.0, 1, "0.0"),
         (0.05, 1, "0.1"),
         (123.456, 1, "123.5"),
-    ] {
-        assert_eq!(Number::fixed(x, d), s, "{x}");
-    }
+    ]
+    .into_iter()
+    .for_each(|(x, d, s)| assert_eq!(Number::fixed(x, d), s, "{x}"));
 }
 
 #[test]
 fn show_prints_like_javascript() {
-    for (x, s) in [
+    [
         (1e21, "1e+21"),
         (1.5e300, "1.5e+300"),
         (0.000_001, "0.000001"),
@@ -30,7 +30,7 @@ fn show_prints_like_javascript() {
         (9_007_199_254_740_994.0, "9007199254740994"),
         (5.0, "5"),
         (-0.0, "0"),
-    ] {
-        assert_eq!(Number::show(x), s, "{x}");
-    }
+    ]
+    .into_iter()
+    .for_each(|(x, s)| assert_eq!(Number::show(x), s, "{x}"));
 }

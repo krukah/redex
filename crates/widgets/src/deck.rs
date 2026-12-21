@@ -13,6 +13,7 @@ use crate::*;
 pub struct Tiles;
 
 impl Tiles {
+    #[must_use]
     pub fn node(shelf: Shelf) -> Node {
         Node::el(Tag::Div)
             .class([Class::Deck])
@@ -77,6 +78,11 @@ impl Tiles {
 }
 
 #[component]
+#[must_use]
+#[expect(
+    clippy::must_use_candidate,
+    reason = "#[component] copies this fn to a pub __component_ twin and drops #[must_use] there"
+)]
 pub fn Deck(shelf: Shelf) -> impl IntoView {
     let session = expect_context::<StoredValue<Session, LocalStorage>>().get_value();
     let wrap = NodeRef::<html::Div>::new();
@@ -87,11 +93,11 @@ pub fn Deck(shelf: Shelf) -> impl IntoView {
         if e != Event::Load {
             return;
         }
-        for el in &Doc::all(&wrap, &Query::Has(Data::Ex)) {
+        Doc::all(&wrap, &Query::Has(Data::Ex)).iter().for_each(|el| {
             let on = Doc::read::<Example>(el, Data::Ex) == shown.example();
             Doc::toggle(el, Class::On, on);
             Doc::put(el, &Attr::Pressed(on));
-        }
+        });
     });
     wrap.on_load(move |el| Tiles::fill(&el, shelf));
     let click = move |e: web_sys::MouseEvent| {

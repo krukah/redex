@@ -119,11 +119,6 @@ impl Parser {
             Some(Token::Num(v)) if v > Nat::MAX.get().real() => {
                 Err(Failure::from("Keep numerals at 40 or below; each one is a chain of succ."))
             }
-            #[expect(
-                clippy::cast_possible_truncation,
-                clippy::cast_sign_loss,
-                reason = "a lexed numeral is a whole number from 0 to Nat::MAX, so the cast is exact"
-            )]
             Some(Token::Num(v)) => Ok(Term::numeral(Nat::new(v as usize))),
             Some(Token::Punct('(')) => self.tuple(),
             Some(tk) => Err(Failure::new(format!("Unexpected “{}”.", tk.text()))),

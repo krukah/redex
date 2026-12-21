@@ -22,6 +22,7 @@ impl Course {
     ];
 
     /// The start term and its definitions for a pick, if there is one yet.
+    #[must_use]
     pub fn source(pick: Race, session: &Session) -> Option<(Term, term::Env)> {
         match pick.src() {
             None if !session.loaded() => None,
@@ -30,6 +31,7 @@ impl Course {
         }
     }
 
+    #[must_use]
     pub fn runs((term, env): &(Term, term::Env)) -> Vec<Run> {
         Self::LANES
             .iter()
@@ -37,6 +39,7 @@ impl Course {
             .collect()
     }
 
+    #[must_use]
     pub fn count(r: &Run) -> Node {
         let n = r.steps();
         match r.status() {
@@ -62,6 +65,7 @@ impl Course {
         }
     }
 
+    #[must_use]
     pub fn pills(pick: Race) -> Node {
         Node::list(Race::ALL.iter().map(|r| {
             let on = *r == pick;
@@ -74,6 +78,7 @@ impl Course {
         }))
     }
 
+    #[must_use]
     pub fn lanes(runs: &[Run], env: &term::Env) -> Node {
         Node::list(runs.iter().zip(Self::LANES).map(|(r, l)| Self::lane(r, l, env)))
     }

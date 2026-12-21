@@ -33,6 +33,7 @@ impl Term {
         Self::make(Shape::Lam(x.into(), b))
     }
 
+    #[must_use]
     pub fn app(f: Term, a: Term) -> Self {
         Self::make(Shape::App(f, a))
     }
@@ -44,10 +45,12 @@ impl Term {
         Self::make(Shape::Let(x.into(), v, b))
     }
 
+    #[must_use]
     pub fn pair(a: Term, b: Term) -> Self {
         Self::make(Shape::Pair(a, b))
     }
 
+    #[must_use]
     pub fn proj(i: Field, t: Term) -> Self {
         Self::make(Shape::Proj(i, t))
     }
@@ -71,39 +74,48 @@ impl Term {
         if renamed { self.marked(Mark::Binder) } else { self }
     }
 
+    #[must_use]
     pub fn uid(&self) -> Uid {
         self.0.uid()
     }
 
+    #[must_use]
     pub fn shape(&self) -> &Shape {
         self.0.shape()
     }
 
+    #[must_use]
     pub fn from(&self) -> Option<Uid> {
         self.0.from()
     }
 
+    #[must_use]
     pub fn mark(&self) -> Option<Mark> {
         self.0.mark()
     }
 
+    #[must_use]
     pub fn cap(&self) -> bool {
         self.0.cap()
     }
 
+    #[must_use]
     pub fn same(&self, other: &Term) -> bool {
         Rc::ptr_eq(&self.0, &other.0)
     }
 
+    #[must_use]
     pub fn kids(&self) -> Vec<(char, &Term)> {
         self.shape().kids()
     }
 
+    #[must_use]
     pub fn kid(&self, c: char) -> Option<&Term> {
         self.shape().kid(c)
     }
 
     /// The bound name of a λ or let.
+    #[must_use]
     pub fn binder(&self) -> Option<&Name> {
         match self.shape() {
             Shape::Lam(x, _) | Shape::Let(x, ..) => Some(x),
@@ -112,6 +124,7 @@ impl Term {
     }
 
     /// The name of a variable or constant.
+    #[must_use]
     pub fn name(&self) -> Option<&Name> {
         match self.shape() {
             Shape::Var(n) | Shape::Const(n) => Some(n),
@@ -119,6 +132,7 @@ impl Term {
         }
     }
 
+    #[must_use]
     pub fn is_prim(&self, p: Prim) -> bool {
         matches!(self.shape(), Shape::Const(c) if c.prim() == Some(p))
     }
@@ -138,10 +152,12 @@ impl Term {
         .derived(self)
     }
 
+    #[must_use]
     pub fn size(&self) -> Size {
         Size::ONE + self.kids().iter().map(|(_, k)| k.size()).sum()
     }
 
+    #[must_use]
     pub fn fv(&self) -> HashSet<Name> {
         match self.shape() {
             Shape::Var(n) => HashSet::from([n.clone()]),
@@ -153,6 +169,7 @@ impl Term {
     }
 
     /// Every variable and binder name in the term.
+    #[must_use]
     pub fn names(&self) -> HashSet<Name> {
         self.name()
             .filter(|_| matches!(self.shape(), Shape::Var(_)))
@@ -164,6 +181,7 @@ impl Term {
     }
 
     /// The α-equivalence key: the term with de Bruijn indices.
+    #[must_use]
     pub fn key(&self) -> Key {
         Key::new(self.keyed(&mut Vec::new()))
     }
@@ -200,11 +218,13 @@ impl Term {
     }
 
     /// The numeral `n`: `succ` applied `n` times to `zero`, built innermost first.
+    #[must_use]
     pub fn numeral(n: Nat) -> Self {
         (0..n.get()).fold(Self::cons(Prim::Zero), |t, _| Self::app(Self::cons(Prim::Succ), t))
     }
 
     /// `zero` or `succ _`.
+    #[must_use]
     pub fn is_ctor(&self) -> bool {
         match self.shape() {
             Shape::Const(n) => n.prim() == Some(Prim::Zero),
@@ -214,6 +234,7 @@ impl Term {
     }
 
     /// `Nat.rec z s n` as `(z, s, n)`.
+    #[must_use]
     pub fn rec_args(&self) -> Option<(&Term, &Term, &Term)> {
         let Shape::App(fff, n) = self.shape() else { return None };
         let Shape::App(ff, s) = fff.shape() else { return None };
@@ -221,6 +242,7 @@ impl Term {
         f.is_prim(Prim::Rec).then_some((z, s, n))
     }
 
+    #[must_use]
     pub fn at(&self, path: &Path) -> Option<&Term> {
         path.steps().try_fold(self, |t, c| t.kid(c))
     }
@@ -259,6 +281,7 @@ impl Term {
     }
 
     /// One line per term, ids relative to `base`: the format of `fixtures/engine`.
+    #[must_use]
     pub fn dump(&self, base: Uid) -> String {
         let rel = |u: Uid| u.since(base);
         let kids = self.kids().iter().map(|(_, k)| k.dump(base)).collect::<Vec<String>>();

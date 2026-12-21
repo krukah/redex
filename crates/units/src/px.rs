@@ -13,10 +13,12 @@ pub struct Px(f64);
 impl Px {
     pub const ZERO: Px = Px(0.0);
 
+    #[must_use]
     pub const fn new(v: f64) -> Self {
         Self(v)
     }
 
+    #[must_use]
     pub fn get(self) -> f64 {
         self.0
     }
@@ -42,16 +44,19 @@ impl Px {
     }
 
     /// `Math.sign(x) || 1`: the direction from zero, rightward when there is none.
+    #[must_use]
     pub fn sign(self) -> f64 {
         if self.0 == 0.0 || self.0.is_nan() { 1.0 } else { self.0.signum() }
     }
 
     /// `x.toFixed(1)`.
+    #[must_use]
     pub fn tenths(self) -> String {
         Number::fixed(self.0, 1)
     }
 
     /// Smaller than half a pixel either way: not worth moving.
+    #[must_use]
     pub fn still(self) -> bool {
         self.0.abs() < 0.5
     }

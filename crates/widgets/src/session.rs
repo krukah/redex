@@ -34,56 +34,68 @@ impl Session {
         &self.listeners
     }
 
+    #[must_use]
     pub fn term(&self) -> Term {
         self.program().borrow().here().clone()
     }
 
+    #[must_use]
     pub fn start(&self) -> Term {
         self.program().borrow().hist()[0].term().clone()
     }
 
+    #[must_use]
     pub fn env(&self) -> Env {
         self.program().borrow().env().clone()
     }
 
+    #[must_use]
     pub fn notes(&self) -> Vec<Note> {
         self.program().borrow().notes().clone()
     }
 
     /// The source the program was loaded from.
+    #[must_use]
     pub fn src(&self) -> Source {
         self.program().borrow().src().clone()
     }
 
+    #[must_use]
     pub fn example(&self) -> Option<Example> {
         self.program().borrow().example()
     }
 
     /// Whether the program wants η edges in the graph.
+    #[must_use]
     pub fn eta(&self) -> bool {
         self.program().borrow().eta()
     }
 
     /// `history()[0]` is the start term.
+    #[must_use]
     pub fn history(&self) -> Vec<Entry> {
         self.program().borrow().hist().clone()
     }
 
+    #[must_use]
     pub fn loaded(&self) -> bool {
         !self.program().borrow().hist().is_empty()
     }
 
     /// The position in the history.
+    #[must_use]
     pub fn idx(&self) -> Step {
         self.program().borrow().idx()
     }
 
     /// The last position in the history.
+    #[must_use]
     pub fn last(&self) -> Step {
         Step::new(self.program().borrow().hist().len().saturating_sub(1))
     }
 
     /// The wrong, capturing result of the last renamed β.
+    #[must_use]
     pub fn capture(&self) -> Option<Term> {
         self.program().borrow().capture().cloned()
     }
@@ -93,6 +105,7 @@ impl Session {
     }
 
     /// A widget is animating or running a strategy.
+    #[must_use]
     pub fn busy(&self) -> bool {
         self.flag().get()
     }
@@ -110,9 +123,7 @@ impl Session {
 
     fn emit(&self, e: Event) {
         let listeners = self.listeners().borrow().clone();
-        for f in &listeners {
-            f(e);
-        }
+        listeners.iter().for_each(|f| f(e));
     }
 
     /// Fails with a readable message when the source does not parse.
@@ -126,8 +137,6 @@ impl Session {
             example,
             eta,
             vec![Entry::new(prog.term().clone(), None, None)],
-            Step::START,
-            None,
         );
         self.emit(Event::Load);
         Ok(())

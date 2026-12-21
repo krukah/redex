@@ -9,10 +9,12 @@ use web_sys::Element;
 pub struct Doc;
 
 impl Doc {
+    #[must_use]
     pub fn q(root: &Element, sel: &Query) -> Option<Element> {
         root.query_selector(&sel.to_string()).ok().flatten()
     }
 
+    #[must_use]
     pub fn all(root: &Element, sel: &Query) -> Vec<Element> {
         root.query_selector_all(&sel.to_string())
             .map(|list| {
@@ -32,15 +34,18 @@ impl Doc {
         el?.as_ref().parent_element()
     }
 
+    #[must_use]
     pub fn closest(el: &Element, sel: &Query) -> Option<Element> {
         el.closest(&sel.to_string()).ok().flatten()
     }
 
     /// The element an event happened on.
+    #[must_use]
     pub fn target(e: &web_sys::Event) -> Option<Element> {
         e.target().and_then(|t| t.dyn_into::<Element>().ok())
     }
 
+    #[must_use]
     pub fn read<T>(el: &Element, data: Data) -> Option<T>
     where
         T: FromStr,
@@ -65,21 +70,22 @@ impl Doc {
     }
 
     pub fn add(el: &Element, classes: &[Class]) {
-        for c in classes {
+        classes.iter().for_each(|c| {
             let _ = el.class_list().add_1(&c.to_string());
-        }
+        });
     }
 
     pub fn remove(el: &Element, classes: &[Class]) {
-        for c in classes {
+        classes.iter().for_each(|c| {
             let _ = el.class_list().remove_1(&c.to_string());
-        }
+        });
     }
 
     pub fn toggle(el: &Element, class: Class, on: bool) {
         let _ = el.class_list().toggle_with_force(&class.to_string(), on);
     }
 
+    #[must_use]
     pub fn has(el: &Element, class: Class) -> bool {
         el.class_list().contains(&class.to_string())
     }
@@ -90,6 +96,7 @@ impl Doc {
         }
     }
 
+    #[must_use]
     pub fn children(el: &Element) -> Vec<Element> {
         let list = el.children();
         (0..list.length()).filter_map(|i| list.item(i)).collect()
@@ -99,9 +106,9 @@ impl Doc {
     pub fn fill(el: &Element, node: &Node) {
         el.set_text_content(None);
         if let Some(doc) = el.owner_document() {
-            for n in &Self::build(&doc, node) {
+            Self::build(&doc, node).iter().for_each(|n| {
                 let _ = el.append_child(n);
-            }
+            });
         }
     }
 
@@ -119,9 +126,9 @@ impl Doc {
                 }) else {
                     return vec![];
                 };
-                for a in attrs {
+                attrs.iter().for_each(|a| {
                     let _ = el.set_attribute(a.name(), &a.to_string());
-                }
+                });
                 kids.iter().flat_map(|k| Self::build(doc, k)).for_each(|k| {
                     let _ = el.append_child(&k);
                 });

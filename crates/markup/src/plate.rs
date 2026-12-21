@@ -4,6 +4,7 @@
 pub struct Plate(u64);
 
 impl Plate {
+    #[must_use]
     pub fn next() -> Self {
         thread_local! {
             static NEXT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };

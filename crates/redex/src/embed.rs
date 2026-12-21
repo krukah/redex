@@ -6,12 +6,5 @@ use wasm_bindgen::prelude::*;
 #[wasm_bindgen(js_name = mountAll)]
 pub fn mount_all(scope: Option<web_sys::Element>) {
     console_error_panic_hook::set_once();
-    match scope {
-        Some(scope) => {
-            widgets::Mount::all(&scope);
-        }
-        None => {
-            widgets::Mount::page();
-        }
-    }
+    let _ = scope.map_or_else(widgets::Mount::page, |scope| Some(widgets::Mount::all(&scope)));
 }

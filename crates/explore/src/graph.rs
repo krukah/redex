@@ -46,6 +46,7 @@ impl Graph {
 
     /// Explores from `start`, following η redexes only when `eta`, and expanding no vertex once
     /// `cap` vertices are known (a vertex that would expand is marked open).
+    #[must_use]
     pub fn explore(start: &Term, env: &Env, eta: bool, cap: Cap) -> Self {
         let root = Vertex::new(start.key(), start.clone(), Depth::START, None, None);
         let mut g = Self {
@@ -110,6 +111,7 @@ impl Graph {
         j
     }
 
+    #[must_use]
     pub fn vertex(&self, id: Id) -> &Vertex {
         &self.list()[id.get()]
     }
@@ -119,26 +121,32 @@ impl Graph {
         self.list().iter().enumerate().map(|(i, v)| (Id::from(i), v))
     }
 
+    #[must_use]
     pub fn len(&self) -> usize {
         self.list().len()
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.list().is_empty()
     }
 
+    #[must_use]
     pub fn edges(&self) -> &[Edge] {
         &self.edges
     }
 
+    #[must_use]
     pub fn truncated(&self) -> bool {
         self.truncated
     }
 
+    #[must_use]
     pub fn root(&self) -> &Vertex {
         self.vertex(Id::ROOT)
     }
 
+    #[must_use]
     pub fn find(&self, key: &Key) -> Option<Id> {
         self.index().get(key).copied()
     }
@@ -149,6 +157,7 @@ impl Graph {
     }
 
     /// Whether a reduction cycle is reachable from the start.
+    #[must_use]
     pub fn cyclic(&self) -> bool {
         let out = self
             .edges()

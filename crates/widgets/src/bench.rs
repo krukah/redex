@@ -37,27 +37,18 @@ pub(crate) struct Bench {
 }
 
 impl Bench {
-    pub(crate) fn new(
-        session: Session,
-        anchor: NodeRef<html::Div>,
-        arcs: Cell<bool>,
-        db: Cell<bool>,
-        hot: RefCell<Option<Element>>,
-        running: Cell<Option<Mode>>,
-        stop: Cell<bool>,
-        note: RefCell<Option<Note>>,
-        raf: Cell<i32>,
-    ) -> Self {
+    /// A bench at rest: arcs on, nothing hot, running or noted.
+    pub(crate) fn new(session: Session, anchor: NodeRef<html::Div>) -> Self {
         Self {
             session,
             anchor,
-            arcs,
-            db,
-            hot,
-            running,
-            stop,
-            note,
-            raf,
+            arcs: Cell::new(true),
+            db: Cell::new(false),
+            hot: RefCell::new(None),
+            running: Cell::new(None),
+            stop: Cell::new(false),
+            note: RefCell::new(None),
+            raf: Cell::new(0),
         }
     }
 
@@ -310,9 +301,9 @@ impl Bench {
                     .map(|(i, h)| Self::row(Step::new(i), h, idx)),
             ),
         );
-        let Some(li) = u32::try_from(idx.get())
-            .ok()
-            .and_then(|i| ol.children().item(i))
+        let Some(li) = ol
+            .children()
+            .item(idx.get() as u32)
             .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
         else {
             return;
@@ -441,9 +432,9 @@ impl Bench {
             let classes = [Class::Moving, Class::Slot(slot), strength];
             Doc::add(pc.el(), &classes);
             if let (Some(b), Some(line)) = (pc.binder(), &line) {
-                for v in &Doc::all(line, &Query::is(Data::Bid, &b)) {
-                    Doc::add(v, &classes);
-                }
+                Doc::all(line, &Query::is(Data::Bid, &b))
+                    .iter()
+                    .for_each(|v| Doc::add(v, &classes));
             }
         });
     }
@@ -454,9 +445,9 @@ impl Bench {
                 .into_iter()
                 .chain(Slot::ALL.map(Class::Slot))
                 .collect::<Vec<Class>>();
-            for e in &Doc::all(&root, &Class::Moving.into()) {
-                Doc::remove(e, &classes);
-            }
+            Doc::all(&root, &Class::Moving.into())
+                .iter()
+                .for_each(|e| Doc::remove(e, &classes));
         }
     }
 
@@ -521,18 +512,18 @@ impl Bench {
 
     fn set_lit(&self, id: Option<Anchor>) {
         let Some(stage) = self.stage() else { return };
-        for e in &Doc::all(&stage, &Class::Lighted.into()) {
-            Doc::remove(e, &[Class::Lighted]);
-        }
+        Doc::all(&stage, &Class::Lighted.into())
+            .iter()
+            .for_each(|e| Doc::remove(e, &[Class::Lighted]));
         if let Some(id) = id {
-            for e in &Doc::all(
+            Doc::all(
                 &stage,
                 &Query::is(Data::Id, &id)
                     .or(Query::is(Data::Bid, &id))
                     .or(Query::from(Class::Binder).and(Query::is(Data::Anchor, &id))),
-            ) {
-                Doc::add(e, &[Class::Lighted]);
-            }
+            )
+            .iter()
+            .for_each(|e| Doc::add(e, &[Class::Lighted]));
         }
     }
 
@@ -546,9 +537,9 @@ impl Bench {
             .for_each(|(i, pc)| Doc::write(pc.el(), Data::Piece, &i));
         let husk = self.node(path).and_then(|rx| Ghost::pin(&rx, None, false, &[]));
         if let Some(husk) = &husk {
-            for e in &Doc::all(husk, &Query::Has(Data::Piece)) {
-                Prop::Visibility.set(e, &"hidden");
-            }
+            Doc::all(husk, &Query::Has(Data::Piece))
+                .iter()
+                .for_each(|e| Prop::Visibility.set(e, &"hidden"));
         }
         Lifted::new(
             husk,
@@ -958,11 +949,13 @@ impl Bench {
 
     /// Shows one view of the lower pane: the trace, why α fired, or the source editor.
     fn show(&self, pane: Act) {
-        for (tab, panel) in [
+        [
             (Act::Trace, Class::Trace),
             (Act::Why, Class::Capture),
             (Act::Source, Class::Src),
-        ] {
+        ]
+        .into_iter()
+        .for_each(|(tab, panel)| {
             if let Some(view) = self.q(&panel.into()) {
                 Doc::hide(&view, tab != pane);
             }
@@ -970,7 +963,7 @@ impl Bench {
                 Doc::toggle(&button, Class::On, tab == pane);
                 let _ = button.set_attribute("aria-selected", if tab == pane { "true" } else { "false" });
             }
-        }
+        });
         if pane == Act::Trace {
             self.render_trace();
         }

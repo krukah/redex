@@ -17,10 +17,12 @@ impl Trace {
         self.spaced
     }
 
+    #[must_use]
     pub fn spaced(segs: Vec<Seg>) -> Self {
         Self { segs, spaced: true }
     }
 
+    #[must_use]
     pub fn tight(segs: Vec<Seg>) -> Self {
         Self { segs, spaced: false }
     }

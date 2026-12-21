@@ -11,6 +11,7 @@ pub enum Node {
 }
 
 impl Node {
+    #[must_use]
     pub fn el(tag: Tag) -> Self {
         Self::El(tag, Vec::new(), Vec::new())
     }
@@ -29,6 +30,7 @@ impl Node {
         Self::List(nodes.into_iter().collect())
     }
 
+    #[must_use]
     pub fn none() -> Self {
         Self::List(Vec::new())
     }

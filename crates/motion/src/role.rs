@@ -27,6 +27,7 @@ impl Role {
         Self::Relink,
     ];
 
+    #[must_use]
     pub fn phase(self) -> Phase {
         match self {
             Self::Relink => Phase::Settle,
@@ -35,6 +36,7 @@ impl Role {
     }
 
     /// Where the part starts and how long it runs, as fractions of its phase.
+    #[must_use]
     pub fn window(self) -> (f64, f64) {
         match self {
             Self::Fade => (0.0, 0.55),

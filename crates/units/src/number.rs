@@ -3,6 +3,7 @@ pub struct Number;
 
 impl Number {
     /// `String(x)`.
+    #[must_use]
     pub fn show(x: f64) -> String {
         match x {
             _ if x.is_nan() => "NaN".to_string(),
@@ -14,6 +15,7 @@ impl Number {
     }
 
     /// `x.toFixed(digits)`: the exact binary value, an exact tie rounded away from zero.
+    #[must_use]
     pub fn fixed(x: f64, digits: usize) -> String {
         let more = digits + 1;
         let tie = format!("{:.more$}", x.abs());

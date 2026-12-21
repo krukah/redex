@@ -17,6 +17,7 @@ impl Strategy {
     pub const ALL: [Strategy; 3] = [Self::Normal, Self::Applicative, Self::Whnf];
 
     /// The strategy's name in the race lanes and on the graph's route pills.
+    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Self::Normal => "Normal order",
@@ -26,6 +27,7 @@ impl Strategy {
     }
 
     /// The strategy's id in markup (`data-route`).
+    #[must_use]
     pub fn id(self) -> &'static str {
         match self {
             Self::Normal => "normal",
@@ -34,6 +36,7 @@ impl Strategy {
         }
     }
 
+    #[must_use]
     pub fn next(self, t: &Term, env: &Env) -> Option<Redex> {
         match self {
             Self::Normal => t.redexes(env).into_iter().find(|r| !r.kind().is_eta()),

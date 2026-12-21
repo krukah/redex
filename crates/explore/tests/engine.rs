@@ -64,7 +64,7 @@ fn every_example_and_race_term_parses() {
 
 #[test]
 fn normal_forms_of_the_examples() {
-    for (id, nf) in [
+    [
         ("alpha", "λy₁. y"),
         ("beta", "((a, a), (a, a))"),
         ("eta", "λz. g z"),
@@ -78,11 +78,13 @@ fn normal_forms_of_the_examples() {
         ("capture", "λy₁. λz₁. y z y₁ z₁"),
         ("church", "λf. λx. f (f (f (f x)))"),
         ("mix", "2"),
-    ] {
+    ]
+    .into_iter()
+    .for_each(|(id, nf)| {
         let r = Engine::run(&Engine::src(id), Strategy::Normal, 200);
         assert_eq!(r.status(), Status::Done, "{id}");
         assert_eq!(r.last().text(), nf, "{id}");
-    }
+    });
 }
 
 #[test]

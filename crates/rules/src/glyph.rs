@@ -3,6 +3,7 @@
 pub struct Glyph(char);
 
 impl Glyph {
+    #[must_use]
     pub const fn new(c: char) -> Self {
         Self(c)
     }

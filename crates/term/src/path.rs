@@ -3,6 +3,7 @@
 pub struct Path(String);
 
 impl Path {
+    #[must_use]
     pub fn root() -> Self {
         Self::default()
     }

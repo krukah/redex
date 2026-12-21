@@ -33,14 +33,17 @@ impl Race {
         },
     ];
 
+    #[must_use]
     pub fn find(id: &str) -> Option<Race> {
         Self::ALL.into_iter().find(|r| r.id() == id)
     }
 
+    #[must_use]
     pub fn id(&self) -> &'static str {
         self.id
     }
 
+    #[must_use]
     pub fn label(&self) -> &'static str {
         self.label
     }

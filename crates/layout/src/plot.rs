@@ -56,6 +56,7 @@ impl Plot {
     }
 
     /// The y of a row.
+    #[must_use]
     pub fn row(d: Depth) -> Px {
         Self::MT + Self::ROWH * d.get().real()
     }
@@ -178,10 +179,12 @@ impl Plot {
         &self.spots
     }
 
+    #[must_use]
     pub fn width(&self) -> Px {
         self.width
     }
 
+    #[must_use]
     pub fn height(&self) -> Px {
         self.height
     }
@@ -191,11 +194,13 @@ impl Plot {
         (0..self.count()).map(Depth::new)
     }
 
+    #[must_use]
     pub fn spot(&self, v: Id) -> &Spot {
         &self.spots()[v.get()]
     }
 
     /// The path of each edge, in edge order.
+    #[must_use]
     pub fn routes(&self) -> &[Trace] {
         &self.routes
     }

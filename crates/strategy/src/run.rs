@@ -12,6 +12,7 @@ pub struct Run {
 impl Run {
     const BIG: Size = Size::new(1500);
 
+    #[must_use]
     pub fn new(start: &Term, env: &Env, strategy: Strategy, cap: Cap) -> Self {
         let mut rows = vec![Row::new(start.clone(), None)];
         let mut t = start.clone();
@@ -37,19 +38,23 @@ impl Run {
         }
     }
 
+    #[must_use]
     pub fn rows(&self) -> &[Row] {
         &self.rows
     }
 
+    #[must_use]
     pub fn status(&self) -> Status {
         self.status
     }
 
     /// Steps taken: one fewer than the terms passed through.
+    #[must_use]
     pub fn steps(&self) -> Step {
         Step::new(self.rows().len() - 1)
     }
 
+    #[must_use]
     pub fn last(&self) -> &Term {
         self.rows().last().expect("a run holds its start").term()
     }
