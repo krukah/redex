@@ -12,7 +12,8 @@ impl Draft {
     }
 
     pub(crate) fn into_parts(self) -> (Vec<Class>, Vec<Attr>) {
-        (self.classes, self.attrs)
+        let Self { classes, attrs } = self;
+        (classes, attrs)
     }
 
     pub(crate) fn classes_mut(&mut self) -> &mut Vec<Class> {
