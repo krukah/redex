@@ -7,10 +7,12 @@ impl Path {
         Self::default()
     }
 
+    #[must_use]
     pub fn child(&self, c: char) -> Self {
         Self(format!("{}{c}", self.0))
     }
 
+    #[must_use]
     pub fn join(&self, rel: &Path) -> Self {
         Self(format!("{}{}", self.0, rel.0))
     }
@@ -20,6 +22,7 @@ impl Path {
     }
 
     /// Drops the last step.
+    #[must_use]
     pub fn parent(&self) -> Self {
         Self(self.0.chars().take(self.0.chars().count().saturating_sub(1)).collect())
     }

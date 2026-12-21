@@ -5,6 +5,7 @@ pub struct Anchor(usize);
 impl Anchor {
     pub const NONE: Anchor = Anchor(0);
 
+    #[must_use]
     pub fn next(self) -> Self {
         Self(self.0 + 1)
     }

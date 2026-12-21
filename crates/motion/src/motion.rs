@@ -11,7 +11,10 @@ use crate::*;
 /// Something that plays at a `Clock` and resolves when it is done. It always resolves: each
 /// primitive also races a timer, so a throttled or paused timeline never leaves the page half
 /// animated. Nothing is ever scaled; a change of shape is two copies that crossfade.
-pub struct Motion(Box<dyn FnOnce(Clock) -> Pin<Box<dyn Future<Output = ()>>>>);
+pub struct Motion(Box<dyn FnOnce(Clock) -> Play>);
+
+/// A motion under way.
+type Play = Pin<Box<dyn Future<Output = ()>>>;
 
 impl Motion {
     /// How long past its end a tween waits for a stalled animation before it resolves anyway. The
@@ -20,13 +23,13 @@ impl Motion {
 
     pub fn new<F>(play: F) -> Self
     where
-        F: FnOnce(Clock) -> Pin<Box<dyn Future<Output = ()>>> + 'static,
+        F: FnOnce(Clock) -> Play + 'static,
     {
         Self(Box::new(play))
     }
 
     /// A motion already playing, to compose with others that start later.
-    pub fn begun(play: Pin<Box<dyn Future<Output = ()>>>) -> Self {
+    pub fn begun(play: Play) -> Self {
         Self::new(move |_| play)
     }
 
@@ -35,7 +38,7 @@ impl Motion {
     }
 
     /// Starts the motion now; the future resolves when it is done.
-    pub fn play(self, clock: Clock) -> Pin<Box<dyn Future<Output = ()>>> {
+    pub fn play(self, clock: Clock) -> Play {
         (self.0)(clock)
     }
 
@@ -48,7 +51,7 @@ impl Motion {
     }
 
     /// Resolves after `ms`, as `setTimeout` counts them.
-    pub fn wait(ms: Ms) -> Pin<Box<dyn Future<Output = ()>>> {
+    pub fn wait(ms: Ms) -> Play {
         Box::pin(gloo_timers::future::TimeoutFuture::new(ms.whole()))
     }
 
@@ -71,21 +74,19 @@ impl Motion {
             }
             let (duration, delay) = (clock.scale(o.duration()), clock.scale(o.wait()));
             let opts = js_sys::Object::new();
-            [
+            for (k, v) in &[
                 ("duration", JsValue::from_f64(duration.get())),
                 ("delay", JsValue::from_f64(delay.get())),
                 ("easing", o.easing().to_string().into()),
                 ("fill", "both".into()),
-            ]
-            .iter()
-            .for_each(|(k, v)| {
+            ] {
                 let _ = js_sys::Reflect::set(&opts, &JsValue::from_str(k), v);
-            });
+            }
             let a = Self::call(&el, "animate", &[frames.clone().into(), opts.into()]);
             let finished = js_sys::Reflect::get(&a, &"finished".into())
                 .ok()
                 .and_then(|p| p.dyn_into::<js_sys::Promise>().ok())
-                .map_or_else(|| Box::pin(async {}) as Pin<Box<dyn Future<Output = ()>>>, |p| Box::pin(Settle::new(&p)));
+                .map_or_else(|| Box::pin(async {}) as Play, |p| Box::pin(Settle::new(&p)));
             Box::pin(async move {
                 First::new(finished, Self::wait(delay + duration + Self::SLACK)).await;
                 if !o.keeps() {
@@ -244,7 +245,7 @@ impl Motion {
         Self::all(
             ms.into_iter()
                 .enumerate()
-                .filter_map(|(i, m)| m.map(|m| Self::after(gap * i as f64, m)))
+                .filter_map(|(i, m)| m.map(|m| Self::after(gap * i.real(), m)))
                 .collect(),
         )
     }

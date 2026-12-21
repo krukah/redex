@@ -15,6 +15,7 @@ impl Nat {
         self.0
     }
 
+    #[must_use]
     pub fn succ(self) -> Self {
         Self(self.0 + 1)
     }

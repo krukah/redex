@@ -64,7 +64,7 @@ fn every_example_and_race_term_parses() {
 
 #[test]
 fn normal_forms_of_the_examples() {
-    [
+    for (id, nf) in [
         ("alpha", "λy₁. y"),
         ("beta", "((a, a), (a, a))"),
         ("eta", "λz. g z"),
@@ -78,13 +78,11 @@ fn normal_forms_of_the_examples() {
         ("capture", "λy₁. λz₁. y z y₁ z₁"),
         ("church", "λf. λx. f (f (f (f x)))"),
         ("mix", "2"),
-    ]
-    .into_iter()
-    .for_each(|(id, nf)| {
+    ] {
         let r = Engine::run(&Engine::src(id), Strategy::Normal, 200);
         assert_eq!(r.status(), Status::Done, "{id}");
         assert_eq!(r.last().text(), nf, "{id}");
-    });
+    }
 }
 
 #[test]
@@ -127,8 +125,8 @@ fn strategies_duplicate_loop_and_stop_at_the_head() {
 
 #[test]
 fn beta_renames_binders_that_would_capture_and_naive_substitution_captures() {
-    let t = Parser::parse("(λx. λy. x) y").expect("parses");
-    let Shape::App(f, a) = t.shape() else {
+    let term = Parser::parse("(λx. λy. x) y").expect("parses");
+    let Shape::App(f, a) = term.shape() else {
         panic!("an application")
     };
     let Shape::Lam(x, b) = f.shape() else { panic!("a λ") };

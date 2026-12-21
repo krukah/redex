@@ -24,7 +24,6 @@ The app was ported from a JavaScript original, since deleted; `docs/plan.md` is 
 | `crates/motion/AGENTS.md` | Motion algebra on WAAPI: primitives, compositions, ghosts, timing |
 | `crates/widgets/AGENTS.md` | Leptos widgets and the shared `Session` |
 | `crates/redex/AGENTS.md` | `mount_all`, the embedding facade |
-| `crates/lints/README.md` (+ `CLAUDE.md`) | House Lint: diff-scoped style rules, what gates a commit |
 
 ```mermaid
 flowchart LR
@@ -75,12 +74,13 @@ flowchart LR
 ## Check
 
 ```bash
-cargo fmt --all --check
+nix fmt                                                       # format: rustfmt, nixfmt, shfmt, actionlint, …
+nix flake check -L                                            # the same read-only, plus the lint-table and lockfile checks
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 trunk build --release                                         # the page, into dist/
-cargo run --manifest-path crates/lints/Cargo.toml -- --base master
-cargo run --manifest-path crates/lints/Cargo.toml -- --all   # and --only each opt-in rule
+nix run .#lints -- --base origin/master                       # House Lint on your diff
+nix run .#lints -- --all                                      # and --only each opt-in rule
 trunk serve                                                   # http://localhost:8001
 scripts/site.sh && npm install && node scripts/reveal.mjs     # host-page build and browser check
 node scripts/steady.mjs   # the workbench's height, every frame (blog target needs Jekyll on :4011)
@@ -163,20 +163,22 @@ Never reference a ticket, a PR, or change history in a comment. Never leave a ba
 
 ## House Lint
 
-`crates/lints` is a diff-scoped linter for the house style a machine can decide, vendored from
-`noether-labs`. It sits outside the workspace — tree-sitter builds C — so it runs by manifest path:
+House Lint is the diff-scoped linter for the house style a machine can decide and clippy can't. It
+lives in [`github:krukah/lint`](https://github.com/krukah/lint) (`rust/lints`), beside the
+`[workspace.lints]` tables in the root `Cargo.toml` and the rustfmt layout; `flake.lock` pins it:
 
 ```bash
 # what CI runs — your diff against master
-cargo run --manifest-path crates/lints/Cargo.toml -- --base master
+nix run .#lints -- --base origin/master
 
 # one rule, across every tracked file
-cargo run --manifest-path crates/lints/Cargo.toml -- --all --only free-function
+nix run .#lints -- --all --only free-function
 
 # rank every function, method, and closure by branch complexity
-cargo run --manifest-path crates/lints/Cargo.toml -- --all --census
+nix run .#lints -- --all --census
 ```
 
 Every rule opts out with `// lint:allow(<rule>) <reason>` on the line above the construct. The
-reason is not optional. `one-type-per-file` and `pub-field` skip `crates/widgets`; `free-function`
-does not. [`crates/lints/CLAUDE.md`](crates/lints/CLAUDE.md) has what each rule decides.
+reason is not optional. Every rule applies to `crates/widgets` too: a Leptos file holds its
+component, and each type it renders has its own file. `rust/lints/AGENTS.md` in that repo has what
+each rule decides.

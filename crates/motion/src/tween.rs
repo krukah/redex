@@ -14,10 +14,12 @@ pub struct Tween {
 }
 
 impl Tween {
+    #[must_use]
     pub fn ms(self, ms: Ms) -> Self {
         Self { ms: Some(ms), ..self }
     }
 
+    #[must_use]
     pub fn delay(self, delay: Ms) -> Self {
         Self {
             delay: Some(delay),
@@ -25,6 +27,7 @@ impl Tween {
         }
     }
 
+    #[must_use]
     pub fn ease(self, ease: Ease) -> Self {
         Self {
             ease: Some(ease),
@@ -32,11 +35,13 @@ impl Tween {
         }
     }
 
+    #[must_use]
     pub fn keep(self) -> Self {
         Self { keep: true, ..self }
     }
 
     /// These options over a primitive's defaults: what the caller set wins.
+    #[must_use]
     pub fn over(self, base: Tween) -> Self {
         let (
             Self { ms, delay, ease, keep },

@@ -18,10 +18,14 @@ bindgen=${WASM_BINDGEN:-}
 for candidate in "$bindgen" "$(command -v wasm-bindgen || true)" \
   "$HOME/Library/Caches/dev.trunkrs.trunk/wasm-bindgen-$want/wasm-bindgen" \
   "$HOME/.cache/trunk/wasm-bindgen-$want/wasm-bindgen"; do
-  if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" --version | grep -q "$want"; then bindgen=$candidate; break; fi
+  if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" --version | grep -q "$want"; then
+    bindgen=$candidate; break
+  fi
   bindgen=
 done
-[ -n "$bindgen" ] || { echo "need wasm-bindgen $want (cargo install wasm-bindgen-cli --version $want, or set WASM_BINDGEN)" >&2; exit 1; }
+[ -n "$bindgen" ] || {
+  echo "need wasm-bindgen $want (cargo install wasm-bindgen-cli --version $want, or set WASM_BINDGEN)" >&2; exit 1
+}
 cargo build -p redex --release --target wasm32-unknown-unknown
 rm -rf "$OUT" && mkdir -p "$OUT"
 "$bindgen" --target web --no-typescript --out-dir "$OUT" --out-name redex target/wasm32-unknown-unknown/release/redex.wasm

@@ -33,14 +33,14 @@ impl Plot {
         let span = Self::GX
             * rows
                 .iter()
-                .map(|r| r.len() as f64 - 1.0)
+                .map(|r| r.len().real() - 1.0)
                 .fold(f64::NEG_INFINITY, f64::max);
         let mut spots = vec![Spot::new(Px::ZERO, Px::ZERO, Form::Red); g.len()];
         for (d, row) in rows.iter().enumerate() {
             let row = Self::order(g, row, Depth::new(d), &spots);
             row.iter().enumerate().for_each(|(i, &v)| {
                 spots[v.get()] = Spot::new(
-                    (Self::ML + (span - Self::GX * (row.len() as f64 - 1.0)) / 2.0) + Self::GX * i as f64,
+                    (Self::ML + (span - Self::GX * (row.len().real() - 1.0)) / 2.0) + Self::GX * i.real(),
                     Self::row(Depth::new(d)),
                     Form::of(g.vertex(v), env),
                 );
@@ -48,7 +48,7 @@ impl Plot {
         }
         Self {
             width: Self::ML + span + Self::MR,
-            height: Self::MT * 2.0 + Self::ROWH * (rows.len() as f64 - 1.0),
+            height: Self::MT * 2.0 + Self::ROWH * (rows.len().real() - 1.0),
             rows: rows.len(),
             routes: Self::paths(g, &spots),
             spots,
@@ -57,7 +57,7 @@ impl Plot {
 
     /// The y of a row.
     pub fn row(d: Depth) -> Px {
-        Self::MT + Self::ROWH * d.get() as f64
+        Self::MT + Self::ROWH * d.get().real()
     }
 
     /// Vertex ids by depth, in exploration order.
@@ -93,7 +93,7 @@ impl Plot {
         if ps.is_empty() {
             Px::ZERO
         } else {
-            ps.iter().fold(Px::ZERO, |s, x| s + *x) / ps.len() as f64
+            ps.iter().fold(Px::ZERO, |s, x| s + *x) / ps.len().real()
         }
     }
 
@@ -108,8 +108,12 @@ impl Plot {
                     e.from() == e.to(),
                     (g.vertex(e.from()).depth(), g.vertex(e.to()).depth()),
                     Px::new(
-                        (g.edges()[..i].iter().filter(|o| o.joins(e.from(), e.to())).count() as f64
-                            - (g.edges().iter().filter(|o| o.joins(e.from(), e.to())).count() as f64 - 1.0) / 2.0)
+                        (g.edges()[..i]
+                            .iter()
+                            .filter(|o| o.joins(e.from(), e.to()))
+                            .count()
+                            .real()
+                            - (g.edges().iter().filter(|o| o.joins(e.from(), e.to())).count().real() - 1.0) / 2.0)
                             * 12.0,
                     ),
                 )
@@ -118,49 +122,49 @@ impl Plot {
     }
 
     fn route(a: &Spot, b: &Spot, same: bool, (da, db): (Depth, Depth), off: Px) -> Trace {
-        let n = Num::Js;
+        let js = Num::Js;
         let (ax, ay, bx, by, r) = (a.x(), a.y(), b.x(), b.y(), Self::R);
         let px = Px::new;
         Trace::spaced(match () {
             () if same => vec![
-                Seg::Move(n(ax + px(4.0)), n(ay - px(5.0))),
+                Seg::Move(js(ax + px(4.0)), js(ay - px(5.0))),
                 Seg::Cubic(
-                    n(ax + px(20.0)),
-                    n(ay - px(34.0)),
-                    n(ax + px(40.0)),
-                    n(ay - px(10.0)),
-                    n(ax + r + px(3.0)),
-                    n(ay + px(1.0)),
+                    js(ax + px(20.0)),
+                    js(ay - px(34.0)),
+                    js(ax + px(40.0)),
+                    js(ay - px(10.0)),
+                    js(ax + r + px(3.0)),
+                    js(ay + px(1.0)),
                 ),
             ],
             () if db.below(da) => {
                 let (y1, y2) = (ay + r + px(1.0), by - r - px(3.0));
                 let c = (y2 - y1) * 0.5;
                 vec![
-                    Seg::Move(n(ax), n(y1)),
-                    Seg::Cubic(n(ax + off), n(y1 + c), n(bx + off), n(y2 - c), n(bx), n(y2)),
+                    Seg::Move(js(ax), js(y1)),
+                    Seg::Cubic(js(ax + off), js(y1 + c), js(bx + off), js(y2 - c), js(bx), js(y2)),
                 ]
             }
             () if db == da => {
                 let lift = px(16.0) + (bx - ax).abs() * 0.18 + off;
                 let dir = (bx - ax).sign();
                 vec![
-                    Seg::Move(n(ax + px(dir * 3.0)), n(ay - r)),
+                    Seg::Move(js(ax + px(dir * 3.0)), js(ay - r)),
                     Seg::Cubic(
-                        n(ax + px(dir * 6.0)),
-                        n(ay - lift),
-                        n(bx - px(dir * 6.0)),
-                        n(by - lift),
-                        n(bx - px(dir * 2.0)),
-                        n(by - r - px(3.0)),
+                        js(ax + px(dir * 6.0)),
+                        js(ay - lift),
+                        js(bx - px(dir * 6.0)),
+                        js(by - lift),
+                        js(bx - px(dir * 2.0)),
+                        js(by - r - px(3.0)),
                     ),
                 ]
             }
             () => {
                 let sx = ax.max(bx) + px(34.0) + (ay - by).abs() * 0.12 + off;
                 vec![
-                    Seg::Move(n(ax + r + px(1.0)), n(ay)),
-                    Seg::Cubic(n(sx), n(ay), n(sx), n(by), n(bx + r + px(3.0)), n(by)),
+                    Seg::Move(js(ax + r + px(1.0)), js(ay)),
+                    Seg::Cubic(js(sx), js(ay), js(sx), js(by), js(bx + r + px(3.0)), js(by)),
                 ]
             }
         })

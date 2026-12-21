@@ -38,7 +38,6 @@ of the version in `Cargo.lock` plus `wasm-opt`. `package.json` exists only to pi
 | `crates/widgets` | The four Leptos widgets (rules deck, workbench, graph, race), the shared `Session`, and `redex.css`. |
 | `crates/redex` | `mountAll()`: mounts every `[data-redex]` element on the page with one shared session. |
 | `bin/page` | The standalone page (`index.html`, `site.css`), styled after the Lean documentation (Verso). |
-| `crates/lints` | House Lint, outside the workspace. |
 | `fixtures/` | Frozen regression data the tests check against (`engine/` per term, `dom/` per drawing). |
 | `scripts/` | `site.sh` (host-page build), `bundle.mjs` (single-file artifact), `reveal.mjs`, `steady.mjs`, `tempo.mjs` (browser checks, over `browser.mjs`). |
 | `docs/` | The port plan and its ledger, and the todo list. |

@@ -65,15 +65,15 @@ impl Doc {
     }
 
     pub fn add(el: &Element, classes: &[Class]) {
-        classes.iter().for_each(|c| {
+        for c in classes {
             let _ = el.class_list().add_1(&c.to_string());
-        });
+        }
     }
 
     pub fn remove(el: &Element, classes: &[Class]) {
-        classes.iter().for_each(|c| {
+        for c in classes {
             let _ = el.class_list().remove_1(&c.to_string());
-        });
+        }
     }
 
     pub fn toggle(el: &Element, class: Class, on: bool) {
@@ -99,9 +99,9 @@ impl Doc {
     pub fn fill(el: &Element, node: &Node) {
         el.set_text_content(None);
         if let Some(doc) = el.owner_document() {
-            Self::build(&doc, node).iter().for_each(|n| {
+            for n in &Self::build(&doc, node) {
                 let _ = el.append_child(n);
-            });
+            }
         }
     }
 
@@ -119,9 +119,9 @@ impl Doc {
                 }) else {
                     return vec![];
                 };
-                attrs.iter().for_each(|a| {
+                for a in attrs {
                     let _ = el.set_attribute(a.name(), &a.to_string());
-                });
+                }
                 kids.iter().flat_map(|k| Self::build(doc, k)).for_each(|k| {
                     let _ = el.append_child(&k);
                 });

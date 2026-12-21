@@ -13,6 +13,7 @@ impl Depth {
         self.0
     }
 
+    #[must_use]
     pub fn next(self) -> Self {
         Self(self.0 + 1)
     }

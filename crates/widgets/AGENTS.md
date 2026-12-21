@@ -11,8 +11,8 @@ flowchart LR
 Leptos components: `Deck` (rules), `Workbench`, `Paths` (graph), `Lanes` (race). Every widget reads and writes the shared `Session` (program, history, cursor,
 capture, busy) from context and never touches another widget's DOM. Term-shaped regions are `markup::Node`s that `Doc::fill` builds into real elements; data
 attributes are read back with `Doc::read` into their types and queried with `markup::Query`.
-`redex.css` here is the one stylesheet; every selector starts with `.redex`. Exempt from `one-type-per-file` and `pub-field`
-(see House Lint), not from `free-function`.
+`redex.css` here is the one stylesheet; every selector starts with `.redex`. House Lint holds this
+crate to every rule: a component's file holds the component, and each type it renders has its own.
 
 The workbench has a fixed shape so it never changes height: the program band (notes, and each
 `def` as one line of source), the rule card, the stage (`20rem`; a larger term scrolls inside it,

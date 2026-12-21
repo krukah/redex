@@ -18,8 +18,8 @@ impl std::fmt::Display for Seg {
         match self {
             Self::Move(x, y) => write!(f, "M{x} {y}"),
             Self::Line(x, y) => write!(f, "L{x} {y}"),
-            Self::Quad(a, b, x, y) => write!(f, "Q{a} {b} {x} {y}"),
-            Self::Cubic(a, b, c, d, x, y) => write!(f, "C{a} {b} {c} {d} {x} {y}"),
+            Self::Quad(cx, cy, x, y) => write!(f, "Q{cx} {cy} {x} {y}"),
+            Self::Cubic(ax, ay, bx, by, x, y) => write!(f, "C{ax} {ay} {bx} {by} {x} {y}"),
             Self::Close => f.write_str("Z"),
             Self::End => f.write_str("z"),
         }

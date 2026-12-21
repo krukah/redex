@@ -33,6 +33,7 @@ impl Node {
         Self::List(Vec::new())
     }
 
+    #[must_use]
     pub fn attr(self, a: Attr) -> Self {
         match self {
             Self::El(tag, attrs, kids) => Self::El(tag, attrs.into_iter().chain([a]).collect(), kids),
@@ -40,6 +41,7 @@ impl Node {
         }
     }
 
+    #[must_use]
     pub fn attrs<I>(self, attrs: I) -> Self
     where
         I: IntoIterator<Item = Attr>,
@@ -47,6 +49,7 @@ impl Node {
         attrs.into_iter().fold(self, Self::attr)
     }
 
+    #[must_use]
     pub fn class<I>(self, classes: I) -> Self
     where
         I: IntoIterator<Item = Class>,
@@ -54,14 +57,16 @@ impl Node {
         self.attr(Attr::Class(classes.into_iter().collect()))
     }
 
+    #[must_use]
     pub fn kid(self, n: Node) -> Self {
         match self {
             Self::El(tag, attrs, kids) => Self::El(tag, attrs, kids.into_iter().chain([n]).collect()),
             Self::List(nodes) => Self::List(nodes.into_iter().chain([n]).collect()),
-            text => Self::List(vec![text, n]),
+            text @ Self::Text(_) => Self::List(vec![text, n]),
         }
     }
 
+    #[must_use]
     pub fn kids<I>(self, nodes: I) -> Self
     where
         I: IntoIterator<Item = Node>,

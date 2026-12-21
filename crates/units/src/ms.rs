@@ -19,6 +19,11 @@ impl Ms {
     }
 
     /// Whole milliseconds, as `setTimeout` truncates them; negative waits are none.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "truncation is the point; the sign is checked first"
+    )]
     pub fn whole(self) -> u32 {
         if self.0 > 0.0 { self.0 as u32 } else { 0 }
     }

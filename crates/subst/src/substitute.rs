@@ -40,10 +40,10 @@ impl Substitute for Term {
                 let (y, b) = b.under(y, x, s, fvs, mark);
                 Term::lam(y, b).derived(self)
             }
-            Shape::Let(y, v, b) => {
-                let v = v.subst(x, s, fvs, mark);
+            Shape::Let(y, value, b) => {
+                let value = value.subst(x, s, fvs, mark);
                 let (y, b) = b.under(y, x, s, fvs, mark);
-                Term::local(y, v, b).derived(self)
+                Term::local(y, value, b).derived(self)
             }
         }
     }
@@ -81,9 +81,9 @@ impl Substitute for Term {
             Shape::Proj(i, t) => Term::proj(*i, t.naive(x, s)),
             Shape::Lam(y, _) if y == x => self.copy(),
             Shape::Lam(y, b) => Term::lam(y.clone(), b.naive(x, s)),
-            Shape::Let(y, v, b) => {
-                let v = v.naive(x, s);
-                Term::local(y.clone(), v, if y == x { b.copy() } else { b.naive(x, s) })
+            Shape::Let(y, value, b) => {
+                let value = value.naive(x, s);
+                Term::local(y.clone(), value, if y == x { b.copy() } else { b.naive(x, s) })
             }
         }
     }
@@ -109,9 +109,9 @@ impl Substitute for Term {
         match y == x {
             true => (y.clone(), self.clone()),
             false if fvs.contains(y) && self.fv().contains(x) => {
-                let z = self.avoid(y, x, fvs);
-                let b = self.subst(y, &Term::var(z.clone()), &HashSet::from([z.clone()]), None);
-                (z, b.subst(x, s, fvs, mark))
+                let fresh = self.avoid(y, x, fvs);
+                let b = self.subst(y, &Term::var(fresh.clone()), &HashSet::from([fresh.clone()]), None);
+                (fresh, b.subst(x, s, fvs, mark))
             }
             false => (y.clone(), self.subst(x, s, fvs, mark)),
         }

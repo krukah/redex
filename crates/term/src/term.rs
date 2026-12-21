@@ -54,16 +54,19 @@ impl Term {
 
     /// Records that this node was built from `old`, or from what `old` was built from when `old`
     /// is itself new in this step (a renaming then a substitution), so `from` names a drawn node.
+    #[must_use]
     pub fn derived(self, old: &Term) -> Self {
         self.0.set_from(Some(old.from().unwrap_or(old.uid())));
         self
     }
 
+    #[must_use]
     pub fn marked(self, mark: Mark) -> Self {
         self.0.set_mark(Some(mark));
         self
     }
 
+    #[must_use]
     pub fn flagged(self, renamed: bool) -> Self {
         if renamed { self.marked(Mark::Binder) } else { self }
     }
@@ -121,6 +124,7 @@ impl Term {
     }
 
     /// A deep copy whose every node records the node it copies.
+    #[must_use]
     pub fn copy(&self) -> Self {
         match self.shape() {
             Shape::Var(n) => Self::var(n.clone()),
@@ -223,6 +227,7 @@ impl Term {
 
     /// The term with the node at `path` swapped for `s`. Nodes along the path keep their uid and
     /// provenance and lose their mark.
+    #[must_use]
     pub fn replace(&self, path: &Path, s: Term) -> Term {
         self.replaced(&path.steps().collect::<Vec<char>>(), s)
     }

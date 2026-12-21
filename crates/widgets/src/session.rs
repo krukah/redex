@@ -3,120 +3,26 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use examples::*;
-use rules::*;
 use strategy::*;
 use syntax::*;
 use term::*;
 
-/// What changed: a new program, a move through the history, or a request that the workbench bring
-/// itself into view.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Event {
-    Load,
-    Step,
-    Reveal,
-}
+use crate::*;
 
-/// One history entry: a term, the rule that produced it, and a note for the trace.
-#[derive(Debug, Clone)]
-pub struct Entry {
-    term: Term,
-    kind: Option<Kind>,
-    note: Option<Note>,
-}
-
-impl Entry {
-    pub fn new(term: Term, kind: Option<Kind>, note: Option<Note>) -> Self {
-        Self { term, kind, note }
-    }
-
-    pub fn term(&self) -> &Term {
-        &self.term
-    }
-
-    pub fn kind(&self) -> Option<Kind> {
-        self.kind
-    }
-
-    pub fn note(&self) -> Option<&Note> {
-        self.note.as_ref()
-    }
-}
-
-/// A loaded program and how far through it the reader is.
-#[derive(Debug, Default)]
-struct Program {
-    env: Env,
-    notes: Vec<Note>,
-    src: Source,
-    example: Option<Example>,
-    eta: bool,
-    hist: Vec<Entry>,
-    idx: Step,
-    capture: Option<Term>,
-}
-
-impl Program {
-    fn env(&self) -> &Env {
-        &self.env
-    }
-
-    fn notes(&self) -> &Vec<Note> {
-        &self.notes
-    }
-
-    fn src(&self) -> &Source {
-        &self.src
-    }
-
-    fn example(&self) -> Option<Example> {
-        self.example
-    }
-
-    fn eta(&self) -> bool {
-        self.eta
-    }
-
-    fn hist(&self) -> &Vec<Entry> {
-        &self.hist
-    }
-
-    fn hist_mut(&mut self) -> &mut Vec<Entry> {
-        &mut self.hist
-    }
-
-    fn idx(&self) -> Step {
-        self.idx
-    }
-
-    fn idx_mut(&mut self) -> &mut Step {
-        &mut self.idx
-    }
-
-    fn capture(&self) -> Option<&Term> {
-        self.capture.as_ref()
-    }
-
-    fn capture_mut(&mut self) -> &mut Option<Term> {
-        &mut self.capture
-    }
-
-    fn here(&self) -> &Term {
-        self.hist()[self.idx().get()].term()
-    }
-}
+/// A widget's ear on the session.
+type Listener = Rc<dyn Fn(Event)>;
 
 /// The session every widget on a page shares. Widgets render from it and call its methods; it
 /// tells them synchronously, in mount order, what changed.
 #[derive(Clone, Default)]
 pub struct Session {
-    program: Rc<RefCell<Program>>,
+    program: Rc<RefCell<Loaded>>,
     busy: Rc<Cell<bool>>,
-    listeners: Rc<RefCell<Vec<Rc<dyn Fn(Event)>>>>,
+    listeners: Rc<RefCell<Vec<Listener>>>,
 }
 
 impl Session {
-    fn program(&self) -> &Rc<RefCell<Program>> {
+    fn program(&self) -> &Rc<RefCell<Loaded>> {
         &self.program
     }
 
@@ -124,7 +30,7 @@ impl Session {
         &self.busy
     }
 
-    fn listeners(&self) -> &Rc<RefCell<Vec<Rc<dyn Fn(Event)>>>> {
+    fn listeners(&self) -> &Rc<RefCell<Vec<Listener>>> {
         &self.listeners
     }
 
@@ -204,23 +110,25 @@ impl Session {
 
     fn emit(&self, e: Event) {
         let listeners = self.listeners().borrow().clone();
-        listeners.iter().for_each(|f| f(e));
+        for f in &listeners {
+            f(e);
+        }
     }
 
     /// Fails with a readable message when the source does not parse.
     pub fn load(&self, src: &Source, example: Option<Example>, eta: bool) -> Result<(), Failure> {
         let prog = syntax::Program::parse(src)?;
         prog.env().iter().for_each(|(name, _)| Consts::add(name));
-        *self.program().borrow_mut() = Program {
-            env: prog.env().clone(),
-            notes: prog.notes().to_vec(),
-            src: src.clone(),
+        *self.program().borrow_mut() = Loaded::new(
+            prog.env().clone(),
+            prog.notes().to_vec(),
+            src.clone(),
             example,
             eta,
-            hist: vec![Entry::new(prog.term().clone(), None, None)],
-            idx: Step::START,
-            capture: None,
-        };
+            vec![Entry::new(prog.term().clone(), None, None)],
+            Step::START,
+            None,
+        );
         self.emit(Event::Load);
         Ok(())
     }

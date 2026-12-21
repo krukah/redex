@@ -17,7 +17,7 @@ impl Uid {
 
     /// How many ids after `base` this one was made: negative when it is older.
     pub fn since(self, base: Uid) -> i64 {
-        self.0 as i64 - base.0 as i64
+        self.0.cast_signed() - base.0.cast_signed()
     }
 }
 

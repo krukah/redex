@@ -29,18 +29,22 @@ impl Query {
         Self::Is(data, value.to_string())
     }
 
+    #[must_use]
     pub fn and(self, other: Query) -> Self {
         Self::And(Box::new(self), Box::new(other))
     }
 
+    #[must_use]
     pub fn child(self, other: Query) -> Self {
         Self::Child(Box::new(self), Box::new(other))
     }
 
+    #[must_use]
     pub fn within(self, other: Query) -> Self {
         Self::Within(Box::new(self), Box::new(other))
     }
 
+    #[must_use]
     pub fn or(self, other: Query) -> Self {
         Self::Or(Box::new(self), Box::new(other))
     }

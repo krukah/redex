@@ -84,10 +84,8 @@ impl Lexer {
     fn word(&self, i: usize) -> (Option<Token>, usize) {
         let j = (i + 1..self.0.len())
             .find(|&j| {
-                !Self::id_char(self.0[j])
-                    && !(self.0[i].is_ascii_uppercase()
-                        && self.0[j] == '.'
-                        && self.at(j + 1).is_some_and(Self::id_start))
+                !(Self::id_char(self.0[j])
+                    || self.0[i].is_ascii_uppercase() && self.0[j] == '.' && self.at(j + 1).is_some_and(Self::id_start))
             })
             .unwrap_or(self.0.len());
         let w = self.0[i..j].iter().collect::<String>();
