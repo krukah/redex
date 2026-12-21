@@ -15,25 +15,21 @@ impl Schedule {
     /// Normalize and To WHNF: every step at the same, quicker cadence.
     pub const RUN: Schedule = Schedule(Clock::new(2.0));
 
-    #[must_use]
     pub fn clock(self) -> Clock {
         self.0
     }
 
     /// A phase's length at this clock.
-    #[must_use]
     pub fn span(self, phase: Phase) -> Ms {
         self.clock().scale(phase.ms())
     }
 
     /// A whole step: the phases end to end.
-    #[must_use]
     pub fn step(self) -> Ms {
         Phase::ALL.iter().fold(Ms::ZERO, |sum, p| sum + self.span(*p))
     }
 
     /// When a phase ends, counted from the start of its step.
-    #[must_use]
     pub fn end(self, phase: Phase) -> Ms {
         Phase::ALL
             .iter()
@@ -59,7 +55,6 @@ impl Schedule {
     }
 
     /// When a phase starts, counted from the start of the move, at speed 1.
-    #[must_use]
     pub fn since_move(phase: Phase) -> Ms {
         Phase::ALL
             .iter()
@@ -70,7 +65,6 @@ impl Schedule {
 
     /// A part's tween options, counted from the start of the move and written at speed 1 as
     /// `Motion` expects; the clock scales them when the move plays.
-    #[must_use]
     pub fn part(role: Role) -> Tween {
         let ((start, length), phase) = (role.window(), role.phase());
         Tween::default()

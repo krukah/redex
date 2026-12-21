@@ -13,7 +13,6 @@ impl Level {
         Self(self.0 + 1)
     }
 
-    #[must_use]
     pub fn parity(self) -> Class {
         if self.0 % 2 == 1 { Class::Odd } else { Class::Even }
     }

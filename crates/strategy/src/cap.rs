@@ -3,12 +3,10 @@
 pub struct Cap(usize);
 
 impl Cap {
-    #[must_use]
     pub const fn new(n: usize) -> Self {
         Self(n)
     }
 
-    #[must_use]
     pub fn get(self) -> usize {
         self.0
     }

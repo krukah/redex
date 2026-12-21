@@ -4,12 +4,10 @@
 pub struct Key(String);
 
 impl Key {
-    #[must_use]
     pub fn new(s: String) -> Self {
         Self(s)
     }
 
-    #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }

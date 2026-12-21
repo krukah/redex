@@ -13,7 +13,6 @@ pub enum Shape {
 
 impl Shape {
     /// The kind as the fixtures name it.
-    #[must_use]
     pub fn kind(&self) -> &'static str {
         match self {
             Self::Var(_) => "var",
@@ -27,7 +26,6 @@ impl Shape {
     }
 
     /// Children with the letter a path uses for each, in reading order.
-    #[must_use]
     pub fn kids(&self) -> Vec<(char, &Term)> {
         match self {
             Self::Var(_) | Self::Const(_) => vec![],
@@ -39,7 +37,6 @@ impl Shape {
         }
     }
 
-    #[must_use]
     pub fn kid(&self, c: char) -> Option<&Term> {
         self.kids().into_iter().find(|(k, _)| *k == c).map(|(_, t)| t)
     }

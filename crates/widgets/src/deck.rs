@@ -13,7 +13,6 @@ use crate::*;
 pub struct Tiles;
 
 impl Tiles {
-    #[must_use]
     pub fn node(shelf: Shelf) -> Node {
         Node::el(Tag::Div)
             .class([Class::Deck])
@@ -78,17 +77,14 @@ impl Tiles {
 }
 
 #[component]
-#[must_use]
-#[expect(
-    clippy::must_use_candidate,
-    reason = "#[component] copies this fn to a pub __component_ twin and drops #[must_use] there"
-)]
 pub fn Deck(shelf: Shelf) -> impl IntoView {
     let session = expect_context::<StoredValue<Session, LocalStorage>>().get_value();
     let wrap = NodeRef::<html::Div>::new();
     let shown = session.clone();
     session.on(move |e| {
-        let Some(wrap) = wrap.get_untracked() else { return };
+        let Some(wrap) = wrap.get_untracked() else {
+            return;
+        };
         Tiles::fill(&wrap, shelf);
         if e != Event::Load {
             return;

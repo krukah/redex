@@ -5,7 +5,6 @@ use units::*;
 pub struct Clock(f64);
 
 impl Clock {
-    #[must_use]
     pub const fn new(speed: f64) -> Self {
         Self(speed)
     }
@@ -15,7 +14,6 @@ impl Clock {
         if self.0 == 0.0 || self.0.is_nan() { 1.0 } else { self.0 }
     }
 
-    #[must_use]
     pub fn scale(self, ms: Ms) -> Ms {
         ms / self.speed()
     }

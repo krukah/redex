@@ -70,7 +70,9 @@ impl Stand {
         if let Some(pills) = self.q(Class::Pills) {
             Doc::fill(&pills, &Course::pills(pick));
         }
-        let Some(lanes) = self.q(Class::Lanes) else { return };
+        let Some(lanes) = self.q(Class::Lanes) else {
+            return;
+        };
         let Some(src) = Course::source(pick, self.session()) else {
             Doc::fill(&lanes, &Node::none());
             return;

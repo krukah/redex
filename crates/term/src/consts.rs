@@ -8,7 +8,6 @@ use crate::*;
 pub struct Consts;
 
 impl Consts {
-    #[must_use]
     pub fn has(name: &Name) -> bool {
         Self::with(|s| s.contains(name))
     }

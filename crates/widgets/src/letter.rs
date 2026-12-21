@@ -5,7 +5,6 @@ use rules::*;
 pub struct Letter;
 
 impl Letter {
-    #[must_use]
     pub fn flat(kind: Option<Kind>) -> Node {
         match kind {
             Some(k) => Node::el(Tag::Span)

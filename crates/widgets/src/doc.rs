@@ -9,12 +9,10 @@ use web_sys::Element;
 pub struct Doc;
 
 impl Doc {
-    #[must_use]
     pub fn q(root: &Element, sel: &Query) -> Option<Element> {
         root.query_selector(&sel.to_string()).ok().flatten()
     }
 
-    #[must_use]
     pub fn all(root: &Element, sel: &Query) -> Vec<Element> {
         root.query_selector_all(&sel.to_string())
             .map(|list| {
@@ -34,18 +32,15 @@ impl Doc {
         el?.as_ref().parent_element()
     }
 
-    #[must_use]
     pub fn closest(el: &Element, sel: &Query) -> Option<Element> {
         el.closest(&sel.to_string()).ok().flatten()
     }
 
     /// The element an event happened on.
-    #[must_use]
     pub fn target(e: &web_sys::Event) -> Option<Element> {
         e.target().and_then(|t| t.dyn_into::<Element>().ok())
     }
 
-    #[must_use]
     pub fn read<T>(el: &Element, data: Data) -> Option<T>
     where
         T: FromStr,
@@ -85,7 +80,6 @@ impl Doc {
         let _ = el.class_list().toggle_with_force(&class.to_string(), on);
     }
 
-    #[must_use]
     pub fn has(el: &Element, class: Class) -> bool {
         el.class_list().contains(&class.to_string())
     }
@@ -96,7 +90,6 @@ impl Doc {
         }
     }
 
-    #[must_use]
     pub fn children(el: &Element) -> Vec<Element> {
         let list = el.children();
         (0..list.length()).filter_map(|i| list.item(i)).collect()

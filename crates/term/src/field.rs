@@ -6,7 +6,6 @@ pub enum Field {
 }
 
 impl Field {
-    #[must_use]
     pub fn parse(c: char) -> Option<Field> {
         match c {
             '1' => Some(Self::First),

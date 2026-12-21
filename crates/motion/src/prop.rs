@@ -17,7 +17,6 @@ pub enum Prop {
 
 impl Prop {
     /// The property's name in a WAAPI keyframe.
-    #[must_use]
     pub fn key(self) -> &'static str {
         match self {
             Self::StrokeDashoffset => "strokeDashoffset",
@@ -26,7 +25,6 @@ impl Prop {
     }
 
     /// The property's name in a stylesheet.
-    #[must_use]
     pub fn css(self) -> &'static str {
         match self {
             Self::Opacity => "opacity",

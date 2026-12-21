@@ -27,12 +27,10 @@ impl<'a> Blocks<'a> {
         self.db
     }
 
-    #[must_use]
     pub fn new(env: &'a Env, live: bool, db: bool) -> Self {
         Self { env, live, db }
     }
 
-    #[must_use]
     pub fn node(&self, t: &Term) -> Node {
         let mut last = Anchor::NONE;
         self.draw(t, &Path::root(), &[], Level::TOP, false, &mut last)

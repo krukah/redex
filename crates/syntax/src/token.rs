@@ -16,7 +16,6 @@ pub enum Token {
 
 impl Token {
     /// The token's type as parser errors name it.
-    #[must_use]
     pub fn kind(&self) -> String {
         match self {
             Self::Lambda => "λ".to_string(),
@@ -32,7 +31,6 @@ impl Token {
     }
 
     /// The token as parser errors quote it.
-    #[must_use]
     pub fn text(&self) -> String {
         match self {
             Self::Id(v) => v.to_string(),
@@ -42,7 +40,6 @@ impl Token {
         }
     }
 
-    #[must_use]
     pub fn starts_atom(&self) -> bool {
         matches!(self, Self::Id(_) | Self::Num(_) | Self::Punct('('))
     }

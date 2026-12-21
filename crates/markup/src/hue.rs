@@ -6,7 +6,6 @@ impl Hue {
     const COUNT: u64 = 6;
 
     /// The hash: `h = (h * 31 + codePoint) >>> 0` from 7, modulo six.
-    #[must_use]
     pub fn of(name: &term::Name) -> Self {
         Self((name.as_str().chars().fold(7u64, |h, c| (h * 31 + c as u64) % (1 << 32)) % Self::COUNT) as u32)
     }

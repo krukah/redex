@@ -31,11 +31,6 @@ impl Lane {
 }
 
 #[component]
-#[must_use]
-#[expect(
-    clippy::must_use_candidate,
-    reason = "#[component] copies this fn to a pub __component_ twin and drops #[must_use] there"
-)]
 pub fn Lanes() -> impl IntoView {
     let stand = Rc::new(Stand::new(
         expect_context::<StoredValue<Session, LocalStorage>>().get_value(),

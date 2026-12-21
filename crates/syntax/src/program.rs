@@ -67,17 +67,14 @@ impl Program {
         }
     }
 
-    #[must_use]
     pub fn env(&self) -> &Env {
         &self.env
     }
 
-    #[must_use]
     pub fn notes(&self) -> &[Note] {
         &self.notes
     }
 
-    #[must_use]
     pub fn term(&self) -> &Term {
         &self.term
     }

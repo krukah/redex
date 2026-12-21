@@ -7,11 +7,6 @@ use markup::*;
 use crate::*;
 
 #[component]
-#[must_use]
-#[expect(
-    clippy::must_use_candidate,
-    reason = "#[component] copies this fn to a pub __component_ twin and drops #[must_use] there"
-)]
 pub fn Workbench() -> impl IntoView {
     let anchor = NodeRef::<html::Div>::new();
     let bench = Rc::new(Bench::new(expect_context::<StoredValue<Session, LocalStorage>>().get_value(), anchor));

@@ -49,7 +49,6 @@ impl Chart {
     ];
 
     /// Every path from `start`, η steps included.
-    #[must_use]
     pub fn new(start: &Term, env: &term::Env, plate: Plate) -> Self {
         let graph = Graph::explore(start, env, true, Self::CAP);
         Self {
@@ -64,17 +63,14 @@ impl Chart {
         self.plate
     }
 
-    #[must_use]
     pub fn graph(&self) -> &Graph {
         &self.graph
     }
 
-    #[must_use]
     pub fn plot(&self) -> &Plot {
         &self.plot
     }
 
-    #[must_use]
     pub fn svg(&self, sel: Option<Id>) -> Node {
         Node::list([
             Node::el(Tag::Defs).kids(Self::KINDS.iter().map(|k| self.marker(*k))),
@@ -246,7 +242,6 @@ impl Chart {
             )
     }
 
-    #[must_use]
     pub fn stats(&self) -> String {
         let (n, e, nf) = (self.graph().len(), self.graph().edges().len(), self.graph().normal());
         format!(
@@ -262,7 +257,6 @@ impl Chart {
         )
     }
 
-    #[must_use]
     pub fn pills(route: Option<Strategy>) -> Node {
         Node::list(Self::ROUTES.iter().map(|r| {
             let on = *r == route;
@@ -276,7 +270,6 @@ impl Chart {
     }
 
     /// The band along the edges a strategy takes, and the note that says how far it got.
-    #[must_use]
     pub fn band(&self, route: Option<Strategy>) -> (Node, String) {
         let Some(strategy) = route else {
             return (Node::none(), "Pick an order to trace the path it takes.".to_string());
@@ -332,7 +325,6 @@ impl Chart {
             .attr(Attr::R(Num::Js(Plot::R + Px::new(9.0))))
     }
 
-    #[must_use]
     pub fn tip(&self, i: Id) -> Node {
         let v = self.graph().vertex(i);
         let d = v.depth();
@@ -350,7 +342,6 @@ impl Chart {
     }
 
     /// The selection pane keeps one shape whether or not a term is picked, so nothing below it moves.
-    #[must_use]
     pub fn selected(&self, sel: Option<Id>) -> Node {
         let v = sel.map(|i| (i, self.graph().vertex(i)));
         Node::list([
@@ -399,7 +390,6 @@ impl Chart {
     }
 
     /// The start-to-here chain of a vertex, as history entries.
-    #[must_use]
     pub fn chain(&self, i: Id) -> Vec<Entry> {
         let mut chain = std::iter::successors(Some(i), |&k| self.graph().vertex(k).parent()).collect::<Vec<Id>>();
         chain.reverse();
@@ -418,11 +408,6 @@ impl Chart {
 }
 
 #[component]
-#[must_use]
-#[expect(
-    clippy::must_use_candidate,
-    reason = "#[component] copies this fn to a pub __component_ twin and drops #[must_use] there"
-)]
 pub fn Paths() -> impl IntoView {
     let board = Rc::new(Board::new(
         expect_context::<StoredValue<Session, LocalStorage>>().get_value(),

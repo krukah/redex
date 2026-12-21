@@ -3,7 +3,6 @@ pub struct Line;
 
 impl Line {
     /// `\s`.
-    #[must_use]
     pub fn space(c: char) -> bool {
         matches!(
             c,
@@ -13,7 +12,6 @@ impl Line {
     }
 
     /// A character `.` does not match.
-    #[must_use]
     pub fn breaks(c: char) -> bool {
         matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}')
     }

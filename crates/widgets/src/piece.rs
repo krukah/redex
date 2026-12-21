@@ -34,19 +34,16 @@ impl Piece {
     }
 
     /// A binder's piece: its name's element and the anchor its links leave from.
-    #[must_use]
     pub(crate) fn bound(self, el: Element, binder: Option<Anchor>) -> Self {
         Self { el, binder, ..self }
     }
 
     /// A subterm's piece: its uid and its printed text.
-    #[must_use]
     pub(crate) fn printed(self, uid: Option<Uid>, text: Option<String>) -> Self {
         Self { uid, text, ..self }
     }
 
     /// A piece that sits outside the term, in a definition's body.
-    #[must_use]
     pub(crate) fn outside(self, uid: Option<Uid>) -> Self {
         Self {
             uid,

@@ -5,7 +5,6 @@ use std::cell::Cell;
 pub struct Uid(u64);
 
 impl Uid {
-    #[must_use]
     pub fn next() -> Self {
         thread_local! {
             static COUNTER: Cell<u64> = const { Cell::new(0) };
@@ -17,7 +16,6 @@ impl Uid {
     }
 
     /// How many ids after `base` this one was made: negative when it is older.
-    #[must_use]
     pub fn since(self, base: Uid) -> i64 {
         self.0.cast_signed() - base.0.cast_signed()
     }

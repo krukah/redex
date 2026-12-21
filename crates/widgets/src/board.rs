@@ -191,7 +191,9 @@ impl Board {
             tip.set_hidden(true);
             return;
         };
-        let Some(i) = Doc::read::<Id>(&g, Data::Id) else { return };
+        let Some(i) = Doc::read::<Id>(&g, Data::Id) else {
+            return;
+        };
         if let Some(c) = self.chart().borrow().as_ref() {
             Doc::fill(&tip, &c.tip(i));
         }

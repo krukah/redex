@@ -3,7 +3,6 @@
 pub struct Note(String);
 
 impl Note {
-    #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }
