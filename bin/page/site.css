@@ -1,43 +1,54 @@
-/* Page chrome for the standalone page, modeled on the Lean documentation (Verso):
-   fixed white header, a centered 47rem text column,
-   Source Sans 3 for text and Source Code Pro for code. The widgets bring their own CSS. */
+/* Page chrome for the standalone page, in the krukah design system: tokens.css (copied from krukah/design
+   by its sync.sh) holds every colour, face and length; this file only arranges them. Dark first; the page
+   follows the reader's light preference through data-theme on <html>. The widgets bring their own CSS and
+   take this system's palette through the --rdx-* variables mapped below. */
 :root {
-  --page-bg: #ffffff;
-  --page-ink: #000000;
-  --page-muted: #555555;
-  --page-link: #0073a3;
-  --page-rule: #d0d0d0;
   --header-h: 3rem;
   --content-w: 47rem;
-  --text-font: "Source Sans 3", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
-  --code-font: "Source Code Pro", "Noto Sans Mono", ui-monospace, monospace;
+  --rdx-bg: var(--panel); --rdx-sunk: var(--bg2); --rdx-box2: var(--bg2);
+  --rdx-ink: var(--ink); --rdx-muted: var(--dim); --rdx-line: var(--line);
+  --rdx-node: var(--line2); --rdx-hover: var(--panel); --rdx-accent: var(--hot);
+  --rdx-danger: var(--danger);
+  --rdx-text-font: var(--font-ui); --rdx-code-font: var(--font-code);
+  --rdx-alpha: var(--rule-alpha); --rdx-beta: var(--rule-beta); --rdx-eta: var(--rule-eta);
+  --rdx-delta: var(--rule-delta); --rdx-zeta: var(--rule-zeta); --rdx-iota: var(--rule-iota);
+  --rdx-proj: var(--rule-proj);
+  --rdx-h0: var(--binder-0); --rdx-h1: var(--binder-1); --rdx-h2: var(--binder-2);
+  --rdx-h3: var(--binder-3); --rdx-h4: var(--binder-4); --rdx-h5: var(--binder-5);
+  --rdx-s1: var(--mark-1); --rdx-s1-edge: var(--mark-1-edge); --rdx-s2: var(--mark-2); --rdx-s2-edge: var(--mark-2-edge);
+  --rdx-s3: var(--mark-3); --rdx-s3-edge: var(--mark-3-edge); --rdx-s4: var(--mark-4); --rdx-s4-edge: var(--mark-4-edge);
 }
-html { font-size: 16px; scroll-padding-top: calc(var(--header-h) + 1rem); }
-body { margin: 0; overflow-x: clip; background: var(--page-bg); color: var(--page-ink); font-family: var(--text-font); }
-a { color: var(--page-link); }
-code { font-family: var(--code-font); font-size: .92em; font-variant-ligatures: none; }
+/* Fragment Mono has one weight: the widgets' 600/700 render at 400 rather than as a faked bold. */
+html { font-size: 16px; scroll-padding-top: calc(var(--header-h) + 1rem); font-synthesis-weight: none; }
+body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
+::selection { background: var(--sel-bg); color: var(--sel-fg); }
+a { color: var(--ink); text-decoration-color: var(--line2); text-underline-offset: .18em; }
+a:hover { color: var(--hot); text-decoration-color: var(--hot); }
+code { font-family: var(--font-code); font-size: .86em; font-variant-ligatures: none; }
 
-header.site { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header-h); display: flex; align-items: center; padding: 0 1.5rem; background: var(--page-bg); box-shadow: 0 0 6px lightgray; }
-header.site a { color: var(--page-ink); text-decoration: none; font-weight: 700; font-size: 1.35rem; }
+header.site { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header-h); display: flex; align-items: center; padding: 0 1.5rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+header.site a { color: var(--dim); text-decoration: none; font-family: var(--font-ui); font-size: 12px; letter-spacing: .05em; }
+header.site a:hover { color: var(--ink); }
 
 main { padding-top: var(--header-h); counter-reset: section; }
 .content { max-width: var(--content-w); margin: 0 auto; padding: 1.5rem 1.5rem 5rem; }
-h1, h2, h3 { font-weight: 700; text-rendering: optimizeLegibility; text-wrap: balance; }
-h1 { font-size: 2.3rem; margin: 1.5rem 0 1.3rem; }
-h2 { font-size: 1.7rem; margin: 2.75rem 0 1rem; }
-h2::before { counter-increment: section; content: counter(section) ". "; }
-p, li, dd { line-height: 1.45; }
+h1, h2, h3 { font-family: var(--font-ui); font-weight: 400; text-wrap: balance; }
+h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.015em; margin: 2rem 0 1.3rem; }
+h2 { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 3rem 0 1rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+h2::before { counter-increment: section; content: counter(section) "  "; color: var(--hot); white-space: pre; }
+p, li, dd { font-size: 19.5px; line-height: 1.7; }
 section > p { margin: 1rem 0; }
-.lede { font-size: 1.1rem; }
+.lede { color: var(--dim); }
 
 dl.rules-in-lean { margin: 1rem 0; }
-dl.rules-in-lean dt { font-weight: 700; margin-top: 1rem; }
-dl.rules-in-lean dt .g { font-family: var(--code-font); display: inline-block; width: 1.4rem; }
+dl.rules-in-lean dt { font-family: var(--font-ui); font-size: 15px; margin-top: 1.2rem; }
+dl.rules-in-lean dt .g { font-family: var(--font-code); display: inline-block; width: 1.4rem; color: var(--hot); }
 dl.rules-in-lean dd { margin: .25rem 0 0 1.4rem; }
-.note { color: var(--page-muted); border-left: 3px solid var(--page-rule); padding-left: .9rem; }
+.note { color: var(--dim); border-left: 1px solid var(--line2); padding-left: .9rem; }
 
 @media (max-width: 700px) {
   .content { padding-inline: 1rem; }
   header.site { padding: 0 1rem; }
-  h1 { font-size: 2rem; }
+  h1 { font-size: 28px; }
+  p, li, dd { font-size: 17.5px; }
 }
