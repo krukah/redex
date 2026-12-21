@@ -41,6 +41,7 @@ impl Kind {
     }
 
     /// The rule whose ink and letter this one wears: η for structures wears η's.
+    #[must_use]
     pub fn ink(self) -> Kind {
         match self {
             Self::EtaS => Self::Eta,

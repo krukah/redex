@@ -7,30 +7,6 @@ use syntax::*;
 
 use crate::*;
 
-/// Which row of tiles a deck holds. The two rows are separate widgets so prose can sit between
-/// them; both use the same column grid, so at one width their columns line up.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Shelf {
-    Rules,
-    Examples,
-}
-
-impl Shelf {
-    fn label(self) -> &'static str {
-        match self {
-            Self::Rules => "Rules",
-            Self::Examples => "Examples",
-        }
-    }
-
-    fn tiles(self) -> Vec<Node> {
-        match self {
-            Self::Rules => Example::RULES.iter().map(|r| Tiles::rule(*r)).collect(),
-            Self::Examples => Example::MORE.iter().map(|m| Tiles::example(*m)).collect(),
-        }
-    }
-}
-
 /// A deck: one tile per rule or per example. Every tile has the same parts (a face, a name, then
 /// its details), each on its own grid row. An example tile's face is a thumbnail of its reduction
 /// graph.
@@ -45,7 +21,7 @@ impl Tiles {
     }
 
     /// A rule's tile: its letter, its name, what it does and its schema.
-    fn rule(r: Example) -> Node {
+    pub(crate) fn rule(r: Example) -> Node {
         let k = r.kind().expect("a rule example names its rule");
         Self::tile(
             r,
@@ -66,7 +42,7 @@ impl Tiles {
     }
 
     /// An example's tile: a thumbnail of its graph, its label, and how it ends.
-    fn example(m: Example) -> Node {
+    pub(crate) fn example(m: Example) -> Node {
         let p = Program::parse(&m.src()).expect("examples parse");
         let t = Thumb::new(p.term(), p.env(), m.eta());
         Self::tile(
@@ -111,11 +87,11 @@ pub fn Deck(shelf: Shelf) -> impl IntoView {
         if e != Event::Load {
             return;
         }
-        Doc::all(&wrap, &Query::Has(Data::Ex)).iter().for_each(|el| {
+        for el in &Doc::all(&wrap, &Query::Has(Data::Ex)) {
             let on = Doc::read::<Example>(el, Data::Ex) == shown.example();
             Doc::toggle(el, Class::On, on);
             Doc::put(el, &Attr::Pressed(on));
-        });
+        }
     });
     wrap.on_load(move |el| Tiles::fill(&el, shelf));
     let click = move |e: web_sys::MouseEvent| {

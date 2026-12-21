@@ -144,11 +144,8 @@ impl Case {
         let want = self.want().as_object().expect("a fixture object");
         want.iter()
             .filter(|(k, _)| !Self::SKIP.contains(&k.as_str()))
-            .filter_map(|(k, w)| {
-                Self::strip(w)
-                    .ne(&got[k])
-                    .then(|| format!("{}: {k} differs\n want {}\n  got {}", self.name(), Self::strip(w), got[k]))
-            })
+            .filter(|&(k, w)| Self::strip(w).ne(&got[k]))
+            .map(|(k, w)| format!("{}: {k} differs\n want {}\n  got {}", self.name(), Self::strip(w), got[k]))
             .collect()
     }
 
@@ -191,7 +188,7 @@ fn every_fixture_matches_the_js_engine() {
 
 #[test]
 fn parse_errors_read_as_in_js() {
-    Case::errors().into_iter().for_each(|(src, want)| {
+    for (src, want) in Case::errors() {
         let got = match Program::parse(&Source::from(src.as_str())) {
             Ok(p) => json!({
                 "src": src,
@@ -203,7 +200,7 @@ fn parse_errors_read_as_in_js() {
             Err(e) => json!({ "src": src, "error": e.to_string(), "text": null, "notes": null, "defs": null }),
         };
         assert_eq!(got, want);
-    });
+    }
 }
 
 #[test]

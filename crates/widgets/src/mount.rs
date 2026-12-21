@@ -5,31 +5,6 @@ use wasm_bindgen::JsCast;
 
 use crate::*;
 
-/// The widget a host element asks for with `data-redex`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Widget {
-    Rules,
-    Examples,
-    Workbench,
-    Graph,
-    Race,
-}
-
-impl std::str::FromStr for Widget {
-    type Err = ();
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s {
-            "rules" => Ok(Self::Rules),
-            "examples" => Ok(Self::Examples),
-            "workbench" => Ok(Self::Workbench),
-            "graph" => Ok(Self::Graph),
-            "race" => Ok(Self::Race),
-            _ => Err(()),
-        }
-    }
-}
-
 /// Mounts every `[data-redex]` element in a scope with one shared session.
 pub struct Mount;
 
@@ -43,9 +18,9 @@ impl Mount {
             .into_iter()
             .filter_map(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
             .collect::<Vec<web_sys::HtmlElement>>();
-        els.iter().for_each(|el| {
+        for el in &els {
             let Some(widget) = Doc::read::<Widget>(el, Data::Redex) else {
-                return;
+                continue;
             };
             Doc::add(el, &[Class::Redex]);
             leptos::mount::mount_to(el.clone(), move || {
@@ -59,7 +34,7 @@ impl Mount {
                 }
             })
             .forget();
-        });
+        }
         if let Some(ex) = Example::find(
             &els.iter()
                 .find_map(|el| el.get_attribute(Data::Example.name()).filter(|e| !e.is_empty()))

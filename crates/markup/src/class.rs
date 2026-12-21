@@ -159,6 +159,7 @@ pub enum Class {
 }
 
 impl Class {
+    #[expect(clippy::too_many_lines, reason = "a flat table, one arm per class")]
     fn name(self) -> &'static str {
         match self {
             Self::Redex => "redex",

@@ -19,6 +19,7 @@ impl Name {
     }
 
     /// The name without its trailing subscript digits.
+    #[must_use]
     pub fn stem(&self) -> Name {
         Self(self.0.trim_end_matches(Self::sub).to_string())
     }
@@ -28,6 +29,7 @@ impl Name {
     }
 
     /// The first `stem₁`, `stem₂`, … that is neither in `avoid` nor a constant.
+    #[must_use]
     pub fn fresh(&self, avoid: &HashSet<Name>) -> Name {
         (1..=u32::MAX)
             .map(|i| {

@@ -71,8 +71,8 @@ impl Thumb {
                     rows[v.depth().get()].push(i);
                     rows
                 });
-        let depth = rows.len() as f64 - 1.0;
-        let wide = rows.iter().map(Vec::len).max().unwrap_or(0) as f64;
+        let depth = rows.len().real() - 1.0;
+        let wide = rows.iter().map(Vec::len).max().unwrap_or(0).real();
         let dy = if depth > 0.0 {
             Px::new(16.0).min((Self::TH - Self::PAD * 2.0) / depth)
         } else {
@@ -92,8 +92,8 @@ impl Thumb {
             keyed.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
             keyed.iter().enumerate().for_each(|(i, &(_, v))| {
                 at[v.get()] = (
-                    (Self::TW / 2.0 - Px::new(7.0) - (dx * (keyed.len() as f64 - 1.0)) / 2.0) + dx * i as f64,
-                    ((Self::TH - dy * depth) / 2.0) + dy * d as f64,
+                    (Self::TW / 2.0 - Px::new(7.0) - (dx * (keyed.len().real() - 1.0)) / 2.0) + dx * i.real(),
+                    ((Self::TH - dy * depth) / 2.0) + dy * d.real(),
                 );
             });
         }
@@ -111,7 +111,7 @@ impl Thumb {
         if ps.is_empty() {
             Px::ZERO
         } else {
-            ps.iter().fold(Px::ZERO, |s, x| s + *x) / ps.len() as f64
+            ps.iter().fold(Px::ZERO, |s, x| s + *x) / ps.len().real()
         }
     }
 
@@ -165,7 +165,7 @@ impl Thumb {
     }
 
     fn mark(i: Id, v: &Vertex, (x, y): (Px, Px), env: &Env) -> Node {
-        let f = Num::Tenths;
+        let num = Num::Tenths;
         let mr = Self::MR;
         let open = v.open().then_some(Class::Open);
         Node::list(
@@ -173,34 +173,34 @@ impl Thumb {
                 .then(|| {
                     Node::el(Tag::Circle)
                         .class([Class::Ring])
-                        .attr(Attr::Cx(f(x)))
-                        .attr(Attr::Cy(f(y)))
+                        .attr(Attr::Cx(num(x)))
+                        .attr(Attr::Cy(num(y)))
                         .attr(Attr::R(Num::Js(mr + Px::new(2.4))))
                 })
                 .into_iter()
                 .chain([match (v.nf(), Strategy::Whnf.next(v.term(), env)) {
                     (true, _) => Node::el(Tag::Rect)
                         .class([Class::Mark, Class::Nf])
-                        .attr(Attr::X(f(x - mr)))
-                        .attr(Attr::Y(f(y - mr)))
+                        .attr(Attr::X(num(x - mr)))
+                        .attr(Attr::Y(num(y - mr)))
                         .attr(Attr::Width(Num::Js(mr * 2.0)))
                         .attr(Attr::Height(Num::Js(mr * 2.0))),
                     (false, None) => {
-                        let r = mr + Px::new(0.8);
+                        let rad = mr + Px::new(0.8);
                         Node::el(Tag::Path)
                             .class([Class::Mark, Class::Whnf].into_iter().chain(open))
                             .attr(Attr::D(Trace::tight(vec![
-                                Seg::Move(f(x), f(y - r)),
-                                Seg::Line(f(x + r), f(y)),
-                                Seg::Line(f(x), f(y + r)),
-                                Seg::Line(f(x - r), f(y)),
+                                Seg::Move(num(x), num(y - rad)),
+                                Seg::Line(num(x + rad), num(y)),
+                                Seg::Line(num(x), num(y + rad)),
+                                Seg::Line(num(x - rad), num(y)),
                                 Seg::Close,
                             ])))
                     }
                     (false, Some(_)) => Node::el(Tag::Circle)
                         .class([Class::Mark, Class::Red].into_iter().chain(open))
-                        .attr(Attr::Cx(f(x)))
-                        .attr(Attr::Cy(f(y)))
+                        .attr(Attr::Cx(num(x)))
+                        .attr(Attr::Cy(num(y)))
                         .attr(Attr::R(Num::Js(mr))),
                 }]),
         )

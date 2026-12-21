@@ -42,6 +42,7 @@ impl Shape {
     }
 
     /// The same shape with child `c` swapped for `t`.
+    #[must_use]
     pub fn with(&self, c: char, t: Term) -> Self {
         match (self, c) {
             (Self::Lam(x, _), 'b') => Self::Lam(x.clone(), t),

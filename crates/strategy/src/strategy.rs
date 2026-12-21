@@ -74,9 +74,9 @@ impl Strategy {
         match h.shape() {
             Shape::Lam(..) => Some(Redex::new(hp.parent(), Kind::Beta)),
             Shape::Let(..) => Some(Redex::new(hp, Kind::Zeta)),
-            Shape::Const(c) if env.has(c) => Some(Redex::new(hp, Kind::Delta)),
+            Shape::Const(con) if env.has(con) => Some(Redex::new(hp, Kind::Delta)),
             Shape::Proj(..) => Self::head(h, env, &hp),
-            Shape::Const(c) if c.prim() == Some(Prim::Rec) && n >= 3 => {
+            Shape::Const(con) if con.prim() == Some(Prim::Rec) && n >= 3 => {
                 let rel = Path::from("f".repeat(n - 3));
                 let arg = t
                     .at(&rel)

@@ -21,18 +21,22 @@ impl Px {
         self.0
     }
 
+    #[must_use]
     pub fn abs(self) -> Self {
         Self(self.0.abs())
     }
 
+    #[must_use]
     pub fn max(self, other: Px) -> Self {
         Self(self.0.max(other.0))
     }
 
+    #[must_use]
     pub fn min(self, other: Px) -> Self {
         Self(self.0.min(other.0))
     }
 
+    #[must_use]
     pub fn midpoint(self, other: Px) -> Self {
         Self(f64::midpoint(self.0, other.0))
     }
