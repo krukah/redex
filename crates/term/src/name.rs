@@ -9,13 +9,11 @@ pub struct Name(String);
 impl Name {
     const SUBS: [char; 10] = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
 
-    #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }
 
     /// A subscript digit.
-    #[must_use]
     pub fn sub(c: char) -> bool {
         ('₀'..='₉').contains(&c)
     }
@@ -26,7 +24,6 @@ impl Name {
         Self(self.0.trim_end_matches(Self::sub).to_string())
     }
 
-    #[must_use]
     pub fn prim(&self) -> Option<Prim> {
         Prim::find(&self.0)
     }

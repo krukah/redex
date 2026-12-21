@@ -17,7 +17,6 @@ pub struct Settle {
 }
 
 impl Settle {
-    #[must_use]
     pub fn new(promise: &js_sys::Promise) -> Self {
         let state = Rc::new(RefCell::new((false, None::<Waker>)));
         let shared = state.clone();

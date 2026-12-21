@@ -10,18 +10,15 @@ pub struct Ms(f64);
 impl Ms {
     pub const ZERO: Ms = Ms(0.0);
 
-    #[must_use]
     pub const fn new(v: f64) -> Self {
         Self(v)
     }
 
-    #[must_use]
     pub fn get(self) -> f64 {
         self.0
     }
 
     /// Whole milliseconds, as `setTimeout` truncates them; negative waits are none.
-    #[must_use]
     pub fn whole(self) -> u32 {
         if self.0 > 0.0 { self.0 as u32 } else { 0 }
     }

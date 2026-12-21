@@ -907,7 +907,9 @@ impl Bench {
             return;
         }
         let term = self.session().term();
-        let Some(node) = term.at(path).cloned() else { return };
+        let Some(node) = term.at(path).cloned() else {
+            return;
+        };
         let (Some(x), Some(b)) = (node.binder().cloned(), node.kid('b').cloned()) else {
             return;
         };
@@ -1116,7 +1118,9 @@ impl Bench {
 
     /// Redraws the binding links on the next frame, after a resize or once the fonts load.
     fn redraw(self: &Rc<Self>) {
-        let Some(window) = web_sys::window() else { return };
+        let Some(window) = web_sys::window() else {
+            return;
+        };
         let _ = window.cancel_animation_frame(self.raf().get());
         let me = self.clone();
         self.raf().set(

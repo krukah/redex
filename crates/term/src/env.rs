@@ -12,12 +12,10 @@ impl Env {
         }
     }
 
-    #[must_use]
     pub fn get(&self, name: &Name) -> Option<&Term> {
         self.0.iter().find(|(n, _)| n == name).map(|(_, t)| t)
     }
 
-    #[must_use]
     pub fn has(&self, name: &Name) -> bool {
         self.get(name).is_some()
     }
@@ -26,7 +24,6 @@ impl Env {
         self.0.iter().map(|(n, t)| (n, t))
     }
 
-    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }

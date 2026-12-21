@@ -5,7 +5,6 @@ pub struct Slot(usize);
 impl Slot {
     pub const ALL: [Slot; 4] = [Slot(1), Slot(2), Slot(3), Slot(4)];
 
-    #[must_use]
     pub fn at(index: usize) -> Self {
         Self(index + 1)
     }

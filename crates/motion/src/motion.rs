@@ -29,12 +29,10 @@ impl Motion {
     }
 
     /// A motion already playing, to compose with others that start later.
-    #[must_use]
     pub fn begun(play: Play) -> Self {
         Self::new(move |_| play)
     }
 
-    #[must_use]
     pub fn none() -> Self {
         Self::new(|_| Box::pin(async {}))
     }
@@ -114,7 +112,6 @@ impl Motion {
     }
 
     /// Fade in where it stands.
-    #[must_use]
     pub fn enter(el: &Element, o: Tween) -> Self {
         Self::tween(
             el,
@@ -124,7 +121,6 @@ impl Motion {
     }
 
     /// Fade out where it stands, then remove it.
-    #[must_use]
     pub fn exit(el: &Element, o: Tween) -> Self {
         let gone = el.clone();
         Self::seq(vec![
@@ -149,7 +145,6 @@ impl Motion {
     }
 
     /// Play back from an offset to where layout put it (FLIP).
-    #[must_use]
     pub fn slide(el: &Element, dx: Px, dy: Px, o: Tween) -> Self {
         if dx.still() && dy.still() {
             return Self::none();
@@ -165,7 +160,6 @@ impl Motion {
     }
 
     /// Grow or shrink its box between two rects.
-    #[must_use]
     pub fn resize(el: &Element, from: &DomRect, to: &DomRect, o: Tween) -> Self {
         if (from.width() - to.width()).abs() < 0.5 && (from.height() - to.height()).abs() < 0.5 {
             return Self::none();
@@ -182,7 +176,6 @@ impl Motion {
     }
 
     /// Stroke an SVG path from start to end (it needs `pathLength="1"` and a dash array of 1).
-    #[must_use]
     pub fn draw(path: &Element, o: Tween) -> Self {
         Self::tween(
             path,
@@ -195,7 +188,6 @@ impl Motion {
     }
 
     /// Travel in a straight line by (dx, dy) and stay there.
-    #[must_use]
     pub fn fly(el: &Element, dx: Px, dy: Px, o: Tween) -> Self {
         Self::tween(
             el,
@@ -208,7 +200,6 @@ impl Motion {
     }
 
     /// `a` fades out while `b` fades in; both stay.
-    #[must_use]
     pub fn crossfade(a: &Element, b: &Element, o: Tween) -> Self {
         let o = o.over(Schedule::part(Role::Swap).ease(Ease::Exit)).keep();
         Self::all(vec![
@@ -218,13 +209,11 @@ impl Motion {
     }
 
     /// Play together.
-    #[must_use]
     pub fn all(ms: Vec<Motion>) -> Self {
         Self::new(move |clock| Box::pin(Join::new(ms.into_iter().map(|m| m.play(clock)).collect())))
     }
 
     /// Play one after another.
-    #[must_use]
     pub fn seq(ms: Vec<Motion>) -> Self {
         Self::new(move |clock| {
             let mut rest = ms.into_iter();
@@ -241,7 +230,6 @@ impl Motion {
     }
 
     /// Start `m` after a delay.
-    #[must_use]
     pub fn after(ms: Ms, m: Motion) -> Self {
         if ms <= Ms::ZERO {
             return m;
@@ -255,7 +243,6 @@ impl Motion {
     }
 
     /// Play together, each one `gap` later than the one before; a gap in the list still counts.
-    #[must_use]
     pub fn stagger(gap: Ms, ms: Vec<Option<Motion>>) -> Self {
         Self::all(
             ms.into_iter()

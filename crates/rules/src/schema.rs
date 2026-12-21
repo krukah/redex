@@ -5,13 +5,11 @@ use crate::*;
 pub struct Schema(&'static str);
 
 impl Schema {
-    #[must_use]
     pub fn text(&self) -> &'static str {
         self.0
     }
 
     /// Pattern variables in order of first appearance.
-    #[must_use]
     pub fn vars(&self) -> Vec<Var> {
         self.parts()
             .into_iter()
@@ -31,7 +29,6 @@ impl Schema {
 
     /// The schema cut into literal text and pattern variables, in order. A variable is one word
     /// character between braces, as the regex `\{(\w)\}` reads it.
-    #[must_use]
     pub fn parts(&self) -> Vec<Part> {
         let mut out = Vec::new();
         let mut rest = self.0;

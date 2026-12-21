@@ -11,7 +11,6 @@ pub enum Form {
 }
 
 impl Form {
-    #[must_use]
     pub fn of(v: &Vertex, env: &Env) -> Self {
         match (v.nf(), Strategy::Whnf.next(v.term(), env)) {
             (true, _) => Self::Nf,
@@ -20,7 +19,6 @@ impl Form {
         }
     }
 
-    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Self::Red => "reducible",

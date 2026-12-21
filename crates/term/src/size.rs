@@ -8,12 +8,10 @@ pub struct Size(usize);
 impl Size {
     pub const ONE: Size = Size(1);
 
-    #[must_use]
     pub const fn new(n: usize) -> Self {
         Self(n)
     }
 
-    #[must_use]
     pub fn get(self) -> usize {
         self.0
     }

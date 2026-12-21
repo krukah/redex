@@ -175,37 +175,30 @@ let p := (double 1, b); p.1",
         Self::RULES.into_iter().chain(Self::MORE)
     }
 
-    #[must_use]
     pub fn find(id: &str) -> Option<Example> {
         Self::all().find(|e| e.id() == id)
     }
 
-    #[must_use]
     pub fn id(&self) -> &'static str {
         self.id
     }
 
-    #[must_use]
     pub fn label(&self) -> &'static str {
         self.label
     }
 
-    #[must_use]
     pub fn kind(&self) -> Option<Kind> {
         self.kind
     }
 
-    #[must_use]
     pub fn sub(&self) -> Option<&'static str> {
         self.sub
     }
 
-    #[must_use]
     pub fn schema(&self) -> Option<&'static str> {
         self.schema
     }
 
-    #[must_use]
     pub fn eta(&self) -> bool {
         self.eta
     }
@@ -214,7 +207,6 @@ let p := (double 1, b); p.1",
         self.text
     }
 
-    #[must_use]
     pub fn src(&self) -> Source {
         Source::from(self.text())
     }

@@ -26,7 +26,6 @@ impl Ghost {
 
     /// Pins a copy of `el` centered on `at` (default: where `el` is). `hidden` starts it
     /// transparent, for a copy that will fade in; `mark` goes on the copy's class list.
-    #[must_use]
     pub fn pin(el: &Element, at: Option<&DomRect>, hidden: bool, mark: &[Class]) -> Option<Element> {
         let doc = web_sys::window()?.document()?;
         let r = el.get_bounding_client_rect();
@@ -69,13 +68,11 @@ impl Ghost {
         Some(w)
     }
 
-    #[must_use]
     pub fn center(r: &DomRect) -> (Px, Px) {
         (Px::new(r.left() + r.width() / 2.0), Px::new(r.top() + r.height() / 2.0))
     }
 
     /// The offset from rect `a`'s center to rect `b`'s.
-    #[must_use]
     pub fn delta(a: &DomRect, b: &DomRect) -> (Px, Px) {
         let ((ax, ay), (bx, by)) = (Self::center(a), Self::center(b));
         (bx - ax, by - ay)

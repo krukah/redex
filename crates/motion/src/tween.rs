@@ -60,25 +60,21 @@ impl Tween {
         }
     }
 
-    #[must_use]
     pub fn duration(&self) -> Ms {
         let Self { ms, .. } = self;
         ms.unwrap_or(Phase::Move.ms())
     }
 
-    #[must_use]
     pub fn wait(&self) -> Ms {
         let Self { delay, .. } = self;
         delay.unwrap_or(Ms::ZERO)
     }
 
-    #[must_use]
     pub fn easing(&self) -> Ease {
         let Self { ease, .. } = self;
         ease.unwrap_or(Ease::Move)
     }
 
-    #[must_use]
     pub fn keeps(&self) -> bool {
         self.keep
     }

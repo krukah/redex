@@ -7,7 +7,6 @@ use std::task::Poll;
 pub struct First(Pin<Box<dyn Future<Output = ()>>>, Pin<Box<dyn Future<Output = ()>>>);
 
 impl First {
-    #[must_use]
     pub fn new(a: Pin<Box<dyn Future<Output = ()>>>, b: Pin<Box<dyn Future<Output = ()>>>) -> Self {
         Self(a, b)
     }

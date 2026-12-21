@@ -5,7 +5,6 @@ pub struct Id(usize);
 impl Id {
     pub const ROOT: Id = Id(0);
 
-    #[must_use]
     pub fn get(self) -> usize {
         self.0
     }

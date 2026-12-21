@@ -31,7 +31,6 @@ pub enum Tag {
 impl Tag {
     pub const SVG: &'static str = "http://www.w3.org/2000/svg";
 
-    #[must_use]
     pub fn name(self) -> &'static str {
         match self {
             Self::Span => "span",
@@ -63,7 +62,6 @@ impl Tag {
     }
 
     /// An element of the SVG namespace.
-    #[must_use]
     pub fn svg(self) -> bool {
         matches!(
             self,
