@@ -8,6 +8,9 @@ license.workspace      = true
 publish.workspace      = true
 description  = "Leptos widgets: blocks, rules deck, workbench, graph, race, session"
 
+[lib]
+doctest = false
+
 [dependencies]
 units = { workspace = true }
 markup = { workspace = true }

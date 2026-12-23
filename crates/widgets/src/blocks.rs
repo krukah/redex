@@ -8,14 +8,14 @@ use crate::*;
 /// are boxes with a binder tab tinted by the binder's hue; an application spine is one box with
 /// the head first; a pair is a box; a variable is a tag in its binder's hue (free ones dashed); a
 /// constant is a bold word. With `live`, a redex gets a rule badge on its corner.
-pub struct Blocks<'a> {
-    env: &'a Env,
+pub struct Blocks<'env> {
+    env: &'env Env,
     live: bool,
     db: bool,
 }
 
-impl<'a> Blocks<'a> {
-    fn env(&self) -> &'a Env {
+impl<'env> Blocks<'env> {
+    fn env(&self) -> &'env Env {
         self.env
     }
 
@@ -27,7 +27,7 @@ impl<'a> Blocks<'a> {
         self.db
     }
 
-    pub fn new(env: &'a Env, live: bool, db: bool) -> Self {
+    pub fn new(env: &'env Env, live: bool, db: bool) -> Self {
         Self { env, live, db }
     }
 

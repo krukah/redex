@@ -26,6 +26,9 @@ mod stand;
 mod widget;
 mod workbench;
 
+#[cfg(test)]
+mod tests;
+
 pub(crate) use bench::*;
 pub use blocks::*;
 pub(crate) use board::*;
