@@ -12,6 +12,9 @@ mod schedule;
 mod settle;
 mod tween;
 
+#[cfg(test)]
+mod tests;
+
 pub use clock::*;
 pub use cue::*;
 pub use ease::*;

@@ -1,8 +1,8 @@
+use crate::*;
 use rules::*;
 use serde_json::Value;
 use syntax::*;
 use term::*;
-use widgets::*;
 
 /// One engine fixture and the blocks markup frozen with it, ids relative to a probe.
 struct Fixture(String, Value);

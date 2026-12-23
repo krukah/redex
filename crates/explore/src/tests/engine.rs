@@ -1,5 +1,5 @@
+use crate::*;
 use examples::*;
-use explore::*;
 use rules::*;
 use strategy::*;
 use subst::*;

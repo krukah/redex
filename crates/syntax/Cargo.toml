@@ -8,6 +8,10 @@ license.workspace      = true
 publish.workspace      = true
 description  = "Tokenizer, parser, programs and the text printer"
 
+[lib]
+test    = false
+doctest = false
+
 [dependencies]
 term = { workspace = true }
 units = { workspace = true }

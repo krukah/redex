@@ -10,6 +10,8 @@ description  = "Mounts the Redex widgets on a page"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
+test    = false
+doctest = false
 
 [dependencies]
 widgets                  = { workspace = true }

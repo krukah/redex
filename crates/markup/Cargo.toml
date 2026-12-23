@@ -8,6 +8,10 @@ license.workspace      = true
 publish.workspace      = true
 description  = "A typed tree of HTML and SVG, its selectors, and its one renderer"
 
+[lib]
+test    = false
+doctest = false
+
 [dependencies]
 units    = { workspace = true }
 term     = { workspace = true }

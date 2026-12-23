@@ -1,4 +1,4 @@
-use motion::*;
+use crate::*;
 use units::*;
 
 /// A schedule takes no rule, no term and no piece count, so a step's length cannot depend on them;

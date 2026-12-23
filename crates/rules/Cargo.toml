@@ -8,6 +8,10 @@ license.workspace      = true
 publish.workspace      = true
 description  = "The seven rules: redex search, schemas, bindings, contraction"
 
+[lib]
+test    = false
+doctest = false
+
 [dependencies]
 term = { workspace = true }
 subst = { workspace = true }

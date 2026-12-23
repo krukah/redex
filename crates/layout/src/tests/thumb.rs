@@ -1,5 +1,5 @@
+use crate::*;
 use examples::*;
-use layout::*;
 use syntax::*;
 
 /// The deck as the frozen `fixtures/dom/deck.json` records it.
